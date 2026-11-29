@@ -500,6 +500,12 @@ button.check[type="submit"][aria-checked="true"] { border-color: var(--accent); 
 .admin-compact .table th { background: var(--md-surface-bright); color: var(--muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
 .admin-compact .tabs .tab { font-weight: 600; }
 
+/* Finance book-year picker: one tap per year, no dropdown and no "Show" button. */
+.year-chip { display: inline-flex; min-height: 2.25rem; align-items: center; padding: 0 0.75rem; border: 1px solid var(--md-outline-subtle); border-radius: var(--shape-full); color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.year-chip:hover { border-color: var(--line); color: var(--ink); }
+.year-chip[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.year-chip__note { margin-left: 0.3rem; font-size: 0.75rem; font-weight: 500; opacity: 0.75; }
+
 /* Calm section headings with the primary action beside them. */
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
 .section-head h2 { margin: 0; font-size: 1rem; }
@@ -617,6 +623,6 @@ dialog.modal[open] { display: flex; }
 .ledger-table .is-grand td { border-top: 2px solid var(--ink); border-bottom: 3px double var(--ink); font-weight: 700; }
 .ledger-table .is-muted { color: var(--muted); }
 
-/* Mutations list in the style of bookkeeping software: separate income and expense columns, totals row. */
+/* Transactions list in the style of bookkeeping software: separate income and expense columns, totals row. */
 .ledger-book tfoot td { border-top: 2px solid var(--line); background: var(--soft); }
 .ledger-book thead th { white-space: nowrap; }

@@ -20,6 +20,20 @@ export type Category = (typeof CATEGORIES)[number]["value"];
 export const CATEGORY_VALUES = CATEGORIES.map((c) => c.value) as [Category, ...Category[]];
 export const categoryLabel = (value: string): string => CATEGORIES.find((c) => c.value === value)?.label ?? value;
 
+/**
+ * What the treasurer picks when booking: money in or out together with its category, as one choice ("out:supplies"),
+ * so an income category can never be booked as spending. "Other" exists on both sides.
+ */
+export const ENTRY_KINDS = CATEGORIES.flatMap((c) =>
+  (c.direction === "either" ? (["in", "out"] as const) : [c.direction]).map((direction) => ({
+    value: `${direction}:${c.value}`,
+    direction,
+    category: c.value as Category,
+    label: c.direction === "either" ? `${c.label} ${direction === "in" ? "income" : "spending"}` : c.label,
+  })),
+);
+export const ENTRY_KIND_VALUES = ENTRY_KINDS.map((k) => k.value) as [string, ...string[]];
+
 export interface Entry {
   id: string;
   /** Null while the entry is open: it gets its number when it is sealed into the chain. */
@@ -45,7 +59,16 @@ export interface EntryFilters {
   year?: number;
   category?: Category;
   activityId?: string;
+  /** Only spending that has no receipt yet (and was not reversed). */
+  missingReceipt?: boolean;
 }
+
+/** Spending that still stands and has no receipt attached: what the treasurer still has to collect. */
+const missingReceiptClause = () => sql`
+  e.amount_cents < 0 AND e.reverses_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM finance_receipts f WHERE f.entry_id = e.id)
+  AND NOT EXISTS (SELECT 1 FROM finance_entries r WHERE r.reverses_id = e.id)
+`;
 
 const PAGE_SIZE = 50;
 
@@ -55,6 +78,7 @@ export async function listEntries(filters: EntryFilters, page: number): Promise<
     filters.year ? sql`e.occurred_on >= make_date(${filters.year}, 1, 1) AND e.occurred_on < make_date(${filters.year + 1}, 1, 1)` : sql`TRUE`,
     filters.category ? sql`e.category = ${filters.category}` : sql`TRUE`,
     filters.activityId ? sql`e.activity_id = ${filters.activityId}` : sql`TRUE`,
+    filters.missingReceipt ? missingReceiptClause() : sql`TRUE`,
   ].reduce((all, clause) => sql`${all} AND ${clause}`);
 
   const rows = await sql<Entry[]>`
@@ -102,6 +126,15 @@ export async function getTotals(year: number): Promise<Totals> {
     FROM e
   `;
   return row;
+}
+
+/** How many expenses of a calendar year still have no receipt. */
+export async function countMissingReceipts(year: number): Promise<number> {
+  const [row] = await sql<{ count: number }[]>`
+    SELECT COUNT(*)::int AS count FROM finance_entries e
+    WHERE ${missingReceiptClause()} AND e.occurred_on >= make_date(${year}, 1, 1) AND e.occurred_on < make_date(${year + 1}, 1, 1)
+  `;
+  return row.count;
 }
 
 export interface ActivityLine {
@@ -181,7 +214,7 @@ export interface BookYear {
   open_entries: number;
 }
 
-/** Every book year that has mutations, was closed, or is the current one, newest first. */
+/** Every book year that has transactions, was closed, or is the current one, newest first. */
 export async function listBookYears(): Promise<BookYear[]> {
   return sql<BookYear[]>`
     SELECT y.year, (b.year IS NOT NULL) AS closed, b.closed_at, b.closed_by_name,

@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import sql from "@/lib/db";
-import { CATEGORIES, CATEGORY_VALUES, logAudit } from "@/lib/finance";
+import { ENTRY_KINDS, ENTRY_KIND_VALUES, logAudit } from "@/lib/finance";
 import { requireFinance } from "@/lib/finance-access";
+import { MAX_RECEIPT_BYTES, removeReceiptFile, storeReceipt, type StoredReceipt } from "@/lib/finance-files";
 import { parseEuroToCents } from "@/lib/finance-money";
 
 const HOME = "/mastapps/finance";
-const LEDGER = "/mastapps/finance?view=mutations";
+const LEDGER = "/mastapps/finance?view=transactions";
 const BUDGETS = "/mastapps/finance?view=budgets";
 const YEARS = "/mastapps/finance?view=years";
 
@@ -17,14 +18,13 @@ const id = z.uuid();
 const optionalId = z.preprocess((v) => (v === "" ? undefined : v), z.uuid().optional());
 
 const entrySchema = z.object({
-  direction: z.enum(["in", "out"]),
+  kind: z.enum(ENTRY_KIND_VALUES),
   amount: z.string().transform((v, ctx) => {
     const cents = parseEuroToCents(v);
     if (cents == null || cents === 0) ctx.addIssue({ code: "custom", message: "amount" });
     return cents ?? 0;
   }),
   occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  category: z.enum(CATEGORY_VALUES),
   counterparty: z.string().trim().max(120),
   description: z.string().trim().min(1).max(300),
   activity_id: optionalId,
@@ -57,9 +57,8 @@ async function parseEntryForm(formData: FormData): Promise<ParsedEntry> {
   if (!parsed.success || !isSensibleDate(parsed.data.occurred_on)) fail("invalid");
   const data = parsed.data;
 
-  // Money in must use an income category and money out a cost category, so a typo cannot flip the books.
-  const category = CATEGORIES.find((c) => c.value === data.category)!;
-  if (category.direction !== "either" && category.direction !== data.direction) fail("category-direction");
+  // The type carries both the direction and the category, so an income category can never be booked as spending.
+  const kind = ENTRY_KINDS.find((k) => k.value === data.kind)!;
 
   let activityLabel = "";
   if (data.activity_id) {
@@ -70,8 +69,8 @@ async function parseEntryForm(formData: FormData): Promise<ParsedEntry> {
 
   return {
     occurred_on: data.occurred_on,
-    amount_cents: data.direction === "in" ? data.amount : -data.amount,
-    category: data.category,
+    amount_cents: kind.direction === "in" ? data.amount : -data.amount,
+    category: kind.category,
     counterparty: data.counterparty,
     description: data.description,
     activity_id: data.activity_id ?? null,
@@ -79,25 +78,51 @@ async function parseEntryForm(formData: FormData): Promise<ParsedEntry> {
   };
 }
 
+/** The optional receipt on the "New entry" form: checked and stored before anything is booked, so a bad file books nothing. */
+async function storeOptionalReceipt(formData: FormData): Promise<{ stored: StoredReceipt; name: string } | null> {
+  const file = formData.get("receipt");
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > MAX_RECEIPT_BYTES) fail("receipt-too-big");
+  const stored = await storeReceipt(new Uint8Array(await file.arrayBuffer()));
+  if (!stored) fail("receipt-type");
+  return { stored, name: file.name.slice(0, 200) };
+}
+
+/** Books a new entry, with its receipt when one is attached: both are written together or not at all. */
 export async function addEntry(formData: FormData) {
   const actor = await requireFinance("write");
   const e = await parseEntryForm(formData);
+  const receipt = await storeOptionalReceipt(formData);
+  let entryId: string;
   try {
-    await sql`
-      INSERT INTO finance_entries (occurred_on, amount_cents, category, counterparty, description, activity_id, activity_label, created_by_id, created_by_name)
-      VALUES (${e.occurred_on}, ${e.amount_cents}, ${e.category}, ${e.counterparty}, ${e.description}, ${e.activity_id}, ${e.activity_label}, ${actor.userId}, ${actor.name})
-    `;
+    entryId = await sql.begin(async (tx) => {
+      const [row] = await tx<{ id: string }[]>`
+        INSERT INTO finance_entries (occurred_on, amount_cents, category, counterparty, description, activity_id, activity_label, created_by_id, created_by_name)
+        VALUES (${e.occurred_on}, ${e.amount_cents}, ${e.category}, ${e.counterparty}, ${e.description}, ${e.activity_id}, ${e.activity_label}, ${actor.userId}, ${actor.name})
+        RETURNING id
+      `;
+      if (receipt) {
+        const { stored, name } = receipt;
+        await tx`
+          INSERT INTO finance_receipts (entry_id, filename, original_name, content_type, size_bytes, sha256, uploaded_by_id, uploaded_by_name)
+          VALUES (${row.id}, ${stored.filename}, ${name}, ${stored.contentType}, ${stored.sizeBytes}, ${stored.sha256}, ${actor.userId}, ${actor.name})
+        `;
+      }
+      return row.id;
+    });
   } catch (error) {
+    if (receipt) await removeReceiptFile(receipt.stored.filename);
     if ((error as { code?: string }).code === "23000") fail("year-closed");
     throw error;
   }
+  if (receipt) await logAudit(actor, "receipt_added", { entry_id: entryId, sha256: receipt.stored.sha256 });
   revalidatePath(HOME, "layout");
-  redirect(`${LEDGER}&notice=added`);
+  redirect(`${LEDGER}&notice=${receipt ? "added-with-receipt" : "added"}`);
 }
 
 const snapshotColumns = () => sql`to_char(occurred_on, 'YYYY-MM-DD') AS occurred_on, amount_cents::float8, category, counterparty, description, activity_label`;
 
-/** A mutation that is still open (the database enforces this too): not sealed, not a reversal. */
+/** A transaction that is still open (the database enforces this too): not sealed, not a reversal. */
 async function findOpenEntry(entryId: string) {
   const [row] = await sql<ParsedEntry[]>`
     SELECT ${snapshotColumns()}, activity_id FROM finance_entries
@@ -151,7 +176,7 @@ export async function deleteEntry(formData: FormData) {
   redirect(`${LEDGER}&notice=deleted`);
 }
 
-/** Once a mutation is sealed (its book year is closed) a mistake is cancelled by an equal and opposite mutation dated today, with the reason. */
+/** Once a transaction is sealed (its book year is closed) a mistake is cancelled by an equal and opposite transaction dated today, with the reason. */
 export async function reverseEntry(formData: FormData) {
   const actor = await requireFinance("write");
   const parsedId = id.safeParse(formData.get("id"));
@@ -181,7 +206,7 @@ export async function reverseEntry(formData: FormData) {
   redirect(`${LEDGER}&notice=reversed`);
 }
 
-/** Closes a book year after it has ended: its open mutations are sealed into the hash chain (the database enforces every rule). */
+/** Closes a book year after it has ended: its open transactions are sealed into the hash chain (the database enforces every rule). */
 export async function closeBookYear(formData: FormData) {
   const actor = await requireFinance("write");
   const year = z.coerce.number().int().min(2000).max(2200).safeParse(formData.get("year"));

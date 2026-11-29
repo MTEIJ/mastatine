@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/news";
 import { closeBookYear } from "../actions";
 import { buttonClass } from "@/components/ui/classes";
 
-/** Book years: open until the treasurer closes them after the year has ended. Closing seals the year's mutations. */
+/** Book years: open until the treasurer closes them after the year has ended. Closing seals the year's transactions. */
 export default async function BookYearsView({ access }: { access: FinanceAccess }) {
   const years = await listBookYears();
   const thisYear = new Date().getFullYear();
@@ -20,8 +20,8 @@ export default async function BookYearsView({ access }: { access: FinanceAccess 
         <div>
           <h2 id="years-title">Book years</h2>
           <p>
-            A book year stays open for the whole year and until it is closed. While it is open its mutations can be corrected or deleted. A year can
-            be closed once it has ended; its mutations are then sealed and only a reversal can fix them.
+            A book year stays open for the whole year and until it is closed. While it is open its transactions can be corrected or deleted. A year can
+            be closed once it has ended; its transactions are then sealed and only a reversal can fix them.
           </p>
         </div>
       </div>
@@ -30,7 +30,7 @@ export default async function BookYearsView({ access }: { access: FinanceAccess 
         <table className="table table-stack">
           <thead>
             <tr>
-              <th>Book year</th><th>Status</th><th className="text-right">Mutations</th><th className="text-right">Still open</th>
+              <th>Book year</th><th>Status</th><th className="text-right">Transactions</th><th className="text-right">Still open</th>
               {access.canWrite && <th><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
@@ -41,7 +41,7 @@ export default async function BookYearsView({ access }: { access: FinanceAccess 
               return (
                 <tr key={y.year}>
                   <td data-primary className="font-medium">
-                    <Link href={`/mastapps/finance?view=mutations&year=${y.year}`} className="hover:text-accent-text">{y.year}</Link>
+                    <Link href={`/mastapps/finance?view=transactions&year=${y.year}`} className="hover:text-accent-text">{y.year}</Link>
                   </td>
                   <td data-label="Status">
                     {y.closed ? (
@@ -50,7 +50,7 @@ export default async function BookYearsView({ access }: { access: FinanceAccess 
                       <span>Open<span className="block text-xs text-muted">{ended ? "Ended, ready to close" : "Running"}</span></span>
                     )}
                   </td>
-                  <td data-label="Mutations" className="text-right tabular-nums">{y.entries}</td>
+                  <td data-label="Transactions" className="text-right tabular-nums">{y.entries}</td>
                   <td data-label="Still open" className="text-right tabular-nums">{y.open_entries}</td>
                   {access.canWrite && (
                     <td>
@@ -59,7 +59,7 @@ export default async function BookYearsView({ access }: { access: FinanceAccess 
                           <form action={closeBookYear} className="space-y-3 text-sm">
                             <input type="hidden" name="year" value={y.year} />
                             <p>
-                              All {y.open_entries} open {y.open_entries === 1 ? "mutation" : "mutations"} of {y.year} are sealed into the verified ledger. After that nothing
+                              All {y.open_entries} open {y.open_entries === 1 ? "transaction" : "transactions"} of {y.year} are sealed into the verified ledger. After that nothing
                               in {y.year} can be edited or deleted; mistakes are fixed with a reversal dated in an open year.
                             </p>
                             <p className="text-muted">Check the statement and the receipts first. Closing is recorded with your name.</p>

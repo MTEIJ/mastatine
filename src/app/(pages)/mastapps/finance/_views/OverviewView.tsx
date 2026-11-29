@@ -5,6 +5,7 @@ import { formatCents } from "@/lib/finance-money";
 import { listRoles, recentAccessChanges } from "@/lib/finance-roles";
 import { formatDate } from "@/lib/news";
 import { cardClass } from "@/components/ui/classes";
+import TodoList from "./TodoList";
 
 const monthName = (month: number) => new Date(2000, month - 1, 1).toLocaleString("en-GB", { month: "long" });
 const negative = (cents: number) => (cents < 0 ? "text-danger" : "");
@@ -27,6 +28,8 @@ export default async function OverviewView({ year }: { year: number }) {
 
   return (
     <div className="space-y-8">
+      <TodoList year={year} />
+
       <ul className="stat-strip stat-strip--4">
         <li>
           <span className="stat-strip__label">Balance</span>
@@ -114,8 +117,8 @@ export default async function OverviewView({ year }: { year: number }) {
 
       <section aria-labelledby="recent-title">
         <div className="section-head">
-          <h2 id="recent-title">Latest mutations</h2>
-          <Link href="/mastapps/finance?view=mutations" className="text-sm font-medium text-accent-text hover:underline">Open the mutations</Link>
+          <h2 id="recent-title">Latest transactions</h2>
+          <Link href="/mastapps/finance?view=transactions" className="text-sm font-medium text-accent-text hover:underline">Open the transactions</Link>
         </div>
         <div className="table-wrap">
           <table className="ledger-table">
@@ -140,7 +143,7 @@ export default async function OverviewView({ year }: { year: number }) {
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5">
             <span className="flex items-center gap-2 font-medium">
               <span aria-hidden className={`inline-block size-2 rounded-full ${chain.ok ? "bg-success" : "bg-danger"}`} />
-              {chain.ok ? `Books verified · ${chain.count} sealed mutations` : "Books check failed"}
+              {chain.ok ? `Books verified · ${chain.count} sealed transactions` : "Books check failed"}
             </span>
             <span className="text-xs text-muted">Details</span>
           </summary>
@@ -154,7 +157,7 @@ export default async function OverviewView({ year }: { year: number }) {
             ) : (
               <ul className="list-disc pl-5 text-danger">
                 {chain.problems.map((p) => <li key={`${p.seq}-${p.problem}`}>Entry {p.seq}: {p.problem}</li>)}
-                <li>Someone changed the books outside the app. Do not add mutations; restore from a backup and find out how.</li>
+                <li>Someone changed the books outside the app. Do not add transactions; restore from a backup and find out how.</li>
               </ul>
             )}
           </div>

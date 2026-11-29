@@ -5,55 +5,50 @@ import { CATEGORIES, categoryLabel, listActivityOptions, listEntries, type Categ
 import type { FinanceAccess } from "@/lib/finance-access";
 import { formatCents } from "@/lib/finance-money";
 import { formatDate } from "@/lib/news";
-import { addEntry, deleteEntry, reverseEntry, updateEntry } from "../actions";
+import { deleteEntry, reverseEntry, updateEntry } from "../actions";
 import EntryFields from "./EntryFields";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
 import { Input, Label, Select } from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/classes";
 
-export interface MutationParams {
+export interface TransactionParams {
   page: number;
   /** The book year shown; undefined means all years. */
   year?: number;
   category?: Category;
   activityId?: string;
+  /** Only spending that still has no receipt. */
+  missingReceipt?: boolean;
 }
 
-export default async function MutationsView({ access, params }: { access: FinanceAccess; params: MutationParams }) {
-  const { page, year, category, activityId } = params;
-  const [{ entries, hasMore }, activities] = await Promise.all([listEntries({ year, category, activityId }, page), listActivityOptions()]);
+export default async function TransactionsView({ access, params }: { access: FinanceAccess; params: TransactionParams }) {
+  const { page, year, category, activityId, missingReceipt } = params;
+  const [{ entries, hasMore }, activities] = await Promise.all([listEntries({ year, category, activityId, missingReceipt }, page), listActivityOptions()]);
+  const filtering = Boolean(category || activityId || missingReceipt);
   const link = (p: number) =>
-    `/mastapps/finance?${new URLSearchParams({ view: "mutations", year: year ? String(year) : "all", ...(category && { category }), ...(activityId && { activity: activityId }), page: String(p) })}`;
+    `/mastapps/finance?${new URLSearchParams({ view: "transactions", year: year ? String(year) : "all", ...(category && { category }), ...(activityId && { activity: activityId }), ...(missingReceipt && { receipt: "missing" }), page: String(p) })}`;
 
-  // Reversed mutations and their reversals cancel out, so the page totals count only what still stands.
+  // Reversed transactions and their reversals cancel out, so the page totals count only what still stands.
   const counted = entries.filter((e) => e.reversed_by_id == null);
   const income = counted.filter((e) => e.amount_cents > 0).reduce((sum, e) => sum + e.amount_cents, 0);
   const expense = counted.filter((e) => e.amount_cents < 0).reduce((sum, e) => sum - e.amount_cents, 0);
   const columns = access.canWrite ? 8 : 7;
 
   return (
-    <section aria-labelledby="mutations-title" className="space-y-4">
+    <section aria-labelledby="transactions-title" className="space-y-4">
       <div className="section-head !mb-0">
         <div>
-          <h2 id="mutations-title">Mutations {year ? year : "· all years"}</h2>
-          <p>Every mutation can be corrected or deleted until its book year is closed. After that only a reversal can fix it.</p>
+          <h2 id="transactions-title">{missingReceipt ? "Missing a receipt" : "Transactions"} {year ? year : "· all years"}</h2>
+          <p>Every transaction can be corrected or deleted until its book year is closed. After that only a reversal can fix it.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a href="/mastapps/finance/export" className={buttonClass({ variant: "secondary", size: "sm" })} download>Download CSV</a>
-          {access.canWrite && (
-            <Modal label="New mutation" title="New mutation" description="You can correct or delete it until its book year is closed. Donor names are personal data: only note what you need." triggerClassName={buttonClass({ variant: "primary", size: "sm" })}>
-              <form action={addEntry} className="space-y-4">
-                <EntryFields idPrefix="add" activities={activities} />
-                <Button type="submit" variant="primary" className="w-full sm:w-auto">Book mutation</Button>
-              </form>
-            </Modal>
-          )}
         </div>
       </div>
 
       <form className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap" role="search">
-        <input type="hidden" name="view" value="mutations" />
+        <input type="hidden" name="view" value="transactions" />
         <input type="hidden" name="year" value={year ?? "all"} />
         <div>
           <Label htmlFor="f-category">Category</Label>
@@ -69,8 +64,12 @@ export default async function MutationsView({ access, params }: { access: Financ
             {activities.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </Select>
         </div>
+        <label className="col-span-2 flex min-h-10 items-center gap-2 text-sm sm:col-span-1">
+          <input type="checkbox" name="receipt" value="missing" defaultChecked={missingReceipt} className="size-4 accent-[var(--accent)]" />
+          Missing receipt
+        </label>
         <Button variant="secondary" size="sm" className="col-span-2 sm:col-span-1" type="submit">Filter</Button>
-        {(category || activityId) && <Link href={`/mastapps/finance?view=mutations&year=${year ?? "all"}`} className="col-span-2 self-center text-sm text-muted hover:text-accent-text sm:col-span-1">Clear filters</Link>}
+        {filtering && <Link href={`/mastapps/finance?view=transactions&year=${year ?? "all"}`} className="col-span-2 self-center text-sm text-muted hover:text-accent-text sm:col-span-1">Clear filters</Link>}
       </form>
 
       <div className="table-wrap">
@@ -96,7 +95,7 @@ export default async function MutationsView({ access, params }: { access: Financ
                     <span className="font-medium">{e.description}</span>
                     <span className="block text-xs text-muted">
                       {e.counterparty}
-                      {e.activity_label && <>{e.counterparty && " · "}<Link href={`/mastapps/finance?view=mutations&year=all&activity=${e.activity_id}`} className="hover:text-accent-text">{e.activity_label}</Link></>}
+                      {e.activity_label && <>{e.counterparty && " · "}<Link href={`/mastapps/finance?view=transactions&year=all&activity=${e.activity_id}`} className="hover:text-accent-text">{e.activity_label}</Link></>}
                       {(e.counterparty || e.activity_label) && " · "}by {e.created_by_name}
                     </span>
                   </td>
@@ -110,6 +109,8 @@ export default async function MutationsView({ access, params }: { access: Financ
                           <li key={r.id}><a href={`/mastapps/finance/receipts/${r.id}`} target="_blank" rel="noopener" className="text-sm underline" title={r.original_name}>Receipt {i + 1}</a></li>
                         ))}
                       </ul>
+                    ) : e.amount_cents < 0 && !cancelled && e.reverses_id == null ? (
+                      <span className="text-sm font-medium text-warning">Missing</span>
                     ) : <span className="text-muted">–</span>}
                   </td>
                   {access.canWrite && (
@@ -117,7 +118,7 @@ export default async function MutationsView({ access, params }: { access: Financ
                       {cancelled && <span className="text-xs">reversed</span>}
                       {e.reverses_id != null && <span className="text-xs">reversal</span>}
                       {!cancelled && e.reverses_id == null && (
-                        <Modal label="Manage" triggerLabel={`Manage mutation ${e.seq ?? "(open)"}`} title={e.seq ? `Mutation ${e.seq}` : "Open mutation"} description={e.open ? `You can still change this until book year ${e.book_year} is closed.` : e.description} triggerClassName={buttonClass({ variant: "secondary", size: "sm" }, "max-sm:w-full")}>
+                        <Modal label="Manage" triggerLabel={`Manage transaction ${e.seq ?? "(open)"}`} title={e.seq ? `Transaction ${e.seq}` : "Open transaction"} description={e.open ? `You can still change this until book year ${e.book_year} is closed.` : e.description} triggerClassName={buttonClass({ variant: "secondary", size: "sm" }, "max-sm:w-full")}>
                           <div className="space-y-5 text-sm">
                             {e.open && (
                               <form action={updateEntry} className="space-y-4">
@@ -135,16 +136,16 @@ export default async function MutationsView({ access, params }: { access: Financ
                             {e.open ? (
                               <form action={deleteEntry} className="space-y-2 border-t border-line pt-5">
                                 <input type="hidden" name="id" value={e.id} />
-                                <p className="text-muted">Deleting removes the mutation completely (it stays in the audit log). Mutations with receipts cannot be deleted.</p>
-                                <ConfirmButton className={buttonClass({ variant: "danger", size: "sm" })} message="Delete this mutation? This cannot be undone.">Delete mutation</ConfirmButton>
+                                <p className="text-muted">Deleting removes the transaction completely (it stays in the audit log). Transactions with receipts cannot be deleted.</p>
+                                <ConfirmButton className={buttonClass({ variant: "danger", size: "sm" })} message="Delete this transaction? This cannot be undone.">Delete transaction</ConfirmButton>
                               </form>
                             ) : (
                               <form action={reverseEntry} className="space-y-2 border-t border-line pt-5">
                                 <input type="hidden" name="id" value={e.id} />
-                                <Label htmlFor={`why-${e.id}`}>Reverse this mutation</Label>
+                                <Label htmlFor={`why-${e.id}`}>Reverse this transaction</Label>
                                 <Input id={`why-${e.id}`} name="reason" required maxLength={200} placeholder="Reason" />
-                                <p className="text-muted">The original stays. A cancelling mutation dated today is booked.</p>
-                                <ConfirmButton className={buttonClass({ variant: "danger", size: "sm" })} message="Reverse this mutation? The original stays and a cancelling mutation is booked today.">Reverse</ConfirmButton>
+                                <p className="text-muted">The original stays. A cancelling transaction dated today is booked.</p>
+                                <ConfirmButton className={buttonClass({ variant: "danger", size: "sm" })} message="Reverse this transaction? The original stays and a cancelling transaction is booked today.">Reverse</ConfirmButton>
                               </form>
                             )}
                           </div>
@@ -155,7 +156,7 @@ export default async function MutationsView({ access, params }: { access: Financ
                 </tr>
               );
             })}
-            {entries.length === 0 && <tr><td colSpan={columns} className="py-6 text-center text-muted">No mutations match.</td></tr>}
+            {entries.length === 0 && <tr><td colSpan={columns} className="py-6 text-center text-muted">No transactions match.</td></tr>}
           </tbody>
           {entries.length > 0 && (
             <tfoot>

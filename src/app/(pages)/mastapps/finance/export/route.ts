@@ -10,7 +10,7 @@ function cell(value: string): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-/** The sealed mutations as CSV (those in a book year that is not closed yet are not included) for the annual accounts or the kascommissie, including each row's hash. */
+/** The sealed transactions as CSV (those in a book year that is not closed yet are not included) for the annual accounts or the kascommissie, including each row's hash. */
 export async function GET() {
   const access = await getFinanceAccess();
   if (!access) return new NextResponse("Not found", { status: 404 });
