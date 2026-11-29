@@ -6,7 +6,8 @@ import FinanceAppTile from "@/components/FinanceAppTile";
 import { getApps } from "@/content/apps";
 import { getCachedUpcomingActivities } from "@/lib/activities-cached";
 import { formatDayMonth, formatTime } from "@/lib/datetime";
-import { getMembership } from "@/lib/membership";
+import { countMembershipRequests, getMembership } from "@/lib/membership";
+import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "MastApps",
@@ -29,9 +30,15 @@ async function nextActivityLine(): Promise<string | null> {
   }
 }
 
+/** Membership requests waiting, for the admin tile; 0 for everyone else (the count is never sent to them). */
+async function membershipRequestsForAdmin(): Promise<number> {
+  const session = await getSession();
+  return session?.user.role === "admin" ? countMembershipRequests() : 0;
+}
+
 export default async function MastAppsPage() {
   const apps = getApps();
-  const next = await nextActivityLine();
+  const [next, requests] = await Promise.all([nextActivityLine(), membershipRequestsForAdmin()]);
 
   return (
     <>
@@ -45,7 +52,7 @@ export default async function MastAppsPage() {
             </li>
           ))}
           <FinanceAppTile />
-          <AdminAppTile />
+          <AdminAppTile requests={requests} />
         </ul>
       </div>
     </>

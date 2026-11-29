@@ -49,3 +49,17 @@ export const getMembership = cache(async (): Promise<Membership> => {
     return { signedIn: true, status: "none", isMember: false, lapsed: false, retryAfter: null };
   }
 });
+
+/** Where admins approve or decline membership requests. */
+export const MEMBERSHIP_REQUESTS_PATH = "/admin/users?filter=requests";
+
+/** People waiting for an admin to approve their membership. Shown as a count wherever admins look; 0 when it cannot be read. */
+export const countMembershipRequests = cache(async (): Promise<number> => {
+  try {
+    const [row] = await sql<{ n: number }[]>`SELECT COUNT(*)::int AS n FROM "user" WHERE member_status = 'pending'`;
+    return row?.n ?? 0;
+  } catch (error) {
+    console.error("Failed to count membership requests:", (error as Error).message);
+    return 0;
+  }
+});

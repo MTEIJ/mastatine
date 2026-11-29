@@ -4,9 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ADMIN_GROUPS, currentAdminLabel, isAdminTabCurrent } from "@/content/admin-nav";
+import { Badge } from "@/components/ui/Card";
+
+interface AdminNavProps {
+  /** Things waiting for an admin, by page href (e.g. membership requests on Users). Shown as a count beside the page. */
+  counts?: Record<string, number>;
+}
 
 /** Grouped side navigation on wide screens; a single "current page" menu on phones. */
-export default function AdminNav() {
+export default function AdminNav({ counts = {} }: AdminNavProps) {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -23,6 +29,9 @@ export default function AdminNav() {
           <li key={item.href}>
             <Link href={item.href} aria-current={isAdminTabCurrent(pathname, item.href) ? "page" : undefined}>
               {item.label}
+              {(counts[item.href] ?? 0) > 0 && (
+                <Badge className="ml-1.5 !bg-navy !text-white" aria-label={`${counts[item.href]} waiting`}>{counts[item.href]}</Badge>
+              )}
             </Link>
           </li>
         ))}

@@ -5,7 +5,8 @@ import { after } from "next/server";
 import sql from "@/lib/db";
 import { membershipRequestedEmail } from "@/lib/email-templates";
 import { sendMail } from "@/lib/mailer";
-import { REREQUEST_COOLDOWN_DAYS } from "@/lib/membership";
+import { MEMBERSHIP_REQUESTS_PATH, REREQUEST_COOLDOWN_DAYS } from "@/lib/membership";
+import { pushToUsers } from "@/lib/push";
 import { requireUser } from "@/lib/session";
 
 /**
@@ -27,9 +28,18 @@ export async function requestMembership(): Promise<void> {
   revalidatePath("/admin/users");
 }
 
+/** Email plus a push notification, so the request does not wait until an admin happens to open the admin area. */
 async function notifyAdmins(person: { name: string; email: string }): Promise<void> {
-  const admins = await sql<{ email: string }[]>`SELECT email FROM "user" WHERE role = 'admin' AND NOT banned`;
-  const message = membershipRequestedEmail({ name: person.name.trim() || null, email: person.email });
+  const admins = await sql<{ id: string; email: string }[]>`SELECT id, email FROM "user" WHERE role = 'admin' AND NOT banned`;
+  const name = person.name.trim() || null;
+  // Best effort, never throws. The tag makes several requests replace each other instead of piling up.
+  await pushToUsers(admins.map((a) => a.id), {
+    title: "New membership request",
+    body: `${name ?? "Someone"} asked to become a member. Tap to review.`,
+    url: MEMBERSHIP_REQUESTS_PATH,
+    tag: "membership-requests",
+  });
+  const message = membershipRequestedEmail({ name, email: person.email });
   // One mail per admin so nobody sees the other addresses.
   const results = await Promise.allSettled(admins.map((admin) => sendMail({ to: admin.email, ...message })));
   for (const result of results) {
