@@ -65,6 +65,12 @@ export default function PrivacyPage() {
             want it removed or changed, tell us and we will do so.
           </li>
           <li>
+            <strong>Side Quests.</strong> The proof you send for a quest (photos and an optional caption), when you sent it, and which
+            members said it was legit or not convinced (with their reason). Only members can see the photos; metadata, including GPS
+            location, is removed on upload. Only post photos of people who are fine with it: anyone in a photo can ask us to take it down.
+            You can withdraw proof while it waits for review; the rest is deleted with your account.
+          </li>
+          <li>
             <strong>Board applications.</strong> If you apply for the board: the functions you picked, your motivation, study, available
             time, the other answers on the form and the mast photo (metadata, including GPS location, is removed on upload). Only
             administrators can see them. You can change or withdraw your application on the board page; it is also deleted with your
@@ -114,6 +120,7 @@ export default function PrivacyPage() {
         <h2>Why, and on what basis</h2>
         <ul>
           <li>Votes, ratings, submitted masts and quotes: to run the gallery (legitimate interest).</li>
+          <li>Side Quests proof and reviews: to run the game for members (legitimate interest).</li>
           <li>Board applications: to choose the board (necessary to handle the application you sent).</li>
           <li>Accounts: to let you sign in (necessary to provide the service you asked for).</li>
           <li>Newsletter: only with your consent, either confirmed by a link we email you, or given by answering yes to the one-time question shown after your first sign-in (or with the switch on your account page), once your sign-in link proves the address is yours. Withdraw it any time with the unsubscribe link in every email.</li>
@@ -134,6 +141,7 @@ export default function PrivacyPage() {
           <li>Newsletter sign-ups you never confirmed: removed automatically after 7 days.</li>
           <li>Board applications, until you withdraw them or delete your account. We remove them once the board they were for has been chosen.</li>
           <li>Submitted masts, quotes and votes, until removed by you, by us on request, or by an administrator.</li>
+          <li>Side Quests proof and reviews, until removed by you (while it waits for review), by us on request, by the board, or with your account.</li>
           <li>Newsletter addresses, until you ask us to remove them. Unsubscribed addresses are kept only to avoid emailing you again.</li>
         </ul>
 

@@ -48,6 +48,16 @@ export const Icons = {
       <path d="M7 11c0 3-1 4-3 5M15 11c0 3-1 4-3 5" />
     </svg>
   ),
+  quests: (
+    <svg {...svg}>
+      <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+    </svg>
+  ),
+  trophy: (
+    <svg {...svg}>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" />
+    </svg>
+  ),
   merch: (
     <svg {...svg}>
       <path d="M8 4 3 7l2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z" />
@@ -138,6 +148,22 @@ export function getApps(isAdmin = false): MastApp[] {
         { label: "All quotes", href: "/mastapps/quotes", icon: <ListIcon /> },
         { label: "Statistics", href: "/mastapps/quotes/statistics", icon: <ChartIcon /> },
         { label: "New quote", href: "/mastapps/quotes/new", icon: <PlusIcon />, needsLogin: true },
+      ],
+    },
+    {
+      slug: "quests",
+      name: "Side Quests",
+      description: "Silly challenges. Prove them with a photo, climb the leaderboard.",
+      href: "/mastapps/quests",
+      icon: Icons.quests,
+      shape: "cookie6",
+      tone: "primary",
+      access: "Members",
+      nav: [
+        { label: "Quests", href: "/mastapps/quests", icon: <ListIcon /> },
+        { label: "Feed", href: "/mastapps/quests/feed", icon: <CheckIcon />, needsLogin: true },
+        { label: "Leaderboard", href: "/mastapps/quests/leaderboard", icon: Icons.trophy, needsLogin: true },
+        { label: "Mine", href: "/mastapps/quests/mine", icon: <ChartIcon />, needsLogin: true },
       ],
     },
     { slug: "merch", name: "Merch", description: "Wear the tallest opinions in the room.", href: "/shop", icon: Icons.merch, shape: "flower", tone: "primary" },

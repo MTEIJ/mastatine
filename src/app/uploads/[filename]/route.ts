@@ -4,13 +4,13 @@ import path from "node:path";
 import sql from "@/lib/db";
 import { isCommitteeMember } from "@/lib/committees";
 import { getSession } from "@/lib/session";
-import { CONTENT_TYPES, UPLOAD_DIR, UPLOAD_FILENAME_RE } from "@/lib/uploads";
+import { CONTENT_TYPES, QUEST_PHOTO_PREFIX, UPLOAD_DIR, UPLOAD_FILENAME_RE } from "@/lib/uploads";
 
 const NOT_FOUND = () => new NextResponse("Not found", { status: 404 });
 
 /**
- * Pictures that sit inside meeting minutes belong to a committee, and mast photos on board applications to the admins.
- * Everything else (masts, activity posters, plugin photos) is public. Returns whether the viewer may see the file.
+ * Pictures that sit inside meeting minutes belong to a committee, mast photos on board applications to the admins, and
+ * Side Quest proof to members. Everything else (masts, activity posters, plugin photos) is public. Returns whether the viewer may see the file.
  */
 async function mayView(filename: string): Promise<{ allowed: boolean; restricted: boolean }> {
   const url = `/uploads/${filename}`;
@@ -19,11 +19,18 @@ async function mayView(filename: string): Promise<{ allowed: boolean; restricted
     WHERE position(${url} in i.notes) > 0 LIMIT 1
   `;
   const [application] = await sql`SELECT 1 FROM board_applications WHERE mast_photo = ${url} LIMIT 1`;
-  if (!minutes && !application) return { allowed: true, restricted: false };
+  // Known by name, not by a database row: proof stays members-only even after it is withdrawn, until the file is gone.
+  const questPhoto = filename.startsWith(QUEST_PHOTO_PREFIX);
+  if (!minutes && !application && !questPhoto) return { allowed: true, restricted: false };
 
   const session = await getSession();
   if (!session) return { allowed: false, restricted: true };
   if (session.user.role === "admin") return { allowed: true, restricted: true };
+  // Side Quest proof is for members only.
+  if (questPhoto) {
+    const [member] = await sql<{ ok: boolean }[]>`SELECT is_member(${session.user.id}) AS ok`;
+    return { allowed: member?.ok === true, restricted: true };
+  }
   if (minutes && (await isCommitteeMember(session.user, minutes.committee_id))) return { allowed: true, restricted: true };
   return { allowed: false, restricted: true };
 }

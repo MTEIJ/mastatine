@@ -18,7 +18,7 @@ const ORPHAN_UPLOAD_MIN_AGE_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Deletes files in the upload directory that nothing references (abandoned or abusive uploads): masts, activity
- * posters, board application mast photos, minutes, and plugin data rows with a `photo` field.
+ * posters, board application mast photos, minutes, plugin data rows with a `photo` field, and Side Quest proof.
  */
 async function purgeOrphanUploads(): Promise<number> {
   const files = await readdir(UPLOAD_DIR).catch(() => [] as string[]);
@@ -32,6 +32,7 @@ async function purgeOrphanUploads(): Promise<number> {
     UNION SELECT mast_photo FROM board_applications
     UNION SELECT found[1] FROM meeting_items, regexp_matches(notes, '(/uploads/[a-z0-9-]+\\.(?:jpg|png|webp|gif))', 'g') AS found
     UNION SELECT value->>'photo' FROM plugin_data WHERE value ? 'photo'
+    UNION SELECT url FROM quest_photos
   `;
   const used = new Set(rows.map((r) => r.url));
 

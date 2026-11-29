@@ -6,6 +6,9 @@ export const UPLOAD_DIR = path.resolve(/* turbopackIgnore: true */ process.env.U
 // Server-generated names only: lowercase alphanumerics and dashes, known extension.
 export const UPLOAD_FILENAME_RE = /^[a-z0-9-]+\.(jpg|png|webp|gif)$/;
 
+/** Side Quest proof is stored as quest-<time>-<uuid>.webp; the upload route serves those to members only. */
+export const QUEST_PHOTO_PREFIX = "quest-";
+
 export const CONTENT_TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   png: "image/png",
