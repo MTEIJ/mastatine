@@ -54,7 +54,8 @@ export interface LeaderRow {
   quests: number;
 }
 
-const questColumns = sql`q.id, q.title, q.description, q.proof_hint, q.tier, q.points, q.repeatable, q.cooldown_days, q.status, q.is_weekly`;
+// A function, not a constant: building the fragment at import time needs a database, which `next build` does not have.
+const questColumns = () => sql`q.id, q.title, q.description, q.proof_hint, q.tier, q.points, q.repeatable, q.cooldown_days, q.status, q.is_weekly`;
 
 /** Admins and Board committee members run Side Quests: they write quests and settle disputed proof. */
 export async function isQuestModerator(user: Viewer): Promise<boolean> {
@@ -69,7 +70,7 @@ export async function isQuestModerator(user: Viewer): Promise<boolean> {
 /** Live quests for the board: the weekly quest first, then legendary down to common. */
 export function getQuestBoard(viewerId: string) {
   return sql<BoardQuest[]>`
-    SELECT ${questColumns},
+    SELECT ${questColumns()},
       (SELECT COUNT(DISTINCT s.user_id)::int FROM quest_submissions s WHERE s.quest_id = q.id AND s.status = 'confirmed') AS finishers,
       CASE
         WHEN EXISTS (SELECT 1 FROM quest_submissions s WHERE s.quest_id = q.id AND s.user_id = ${viewerId} AND s.status = 'confirmed') THEN 'done'
@@ -81,14 +82,14 @@ export function getQuestBoard(viewerId: string) {
 }
 
 export async function getQuest(id: string): Promise<Quest | null> {
-  const [row] = await sql<Quest[]>`SELECT ${questColumns} FROM quests q WHERE q.id = ${id}`;
+  const [row] = await sql<Quest[]>`SELECT ${questColumns()} FROM quests q WHERE q.id = ${id}`;
   return row ?? null;
 }
 
 /** Every quest, drafts and retired ones too, for the moderators. */
 export function getAllQuests() {
   return sql<(Quest & { submissions: number })[]>`
-    SELECT ${questColumns}, (SELECT COUNT(*)::int FROM quest_submissions s WHERE s.quest_id = q.id) AS submissions
+    SELECT ${questColumns()}, (SELECT COUNT(*)::int FROM quest_submissions s WHERE s.quest_id = q.id) AS submissions
     FROM quests q
     ORDER BY array_position(ARRAY['live', 'draft', 'retired'], q.status), q.is_weekly DESC, q.title
   `;
