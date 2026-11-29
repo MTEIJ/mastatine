@@ -107,6 +107,8 @@ function createAuth() {
         "/magic-link/verify": { window: 60, max: 10 },
         "/sign-in/email-otp": { window: 60, max: 10 },
         "/change-email": { window: 3600, max: 5 },
+        // Read-only and polled by the "check your inbox" screen; a campus network shares one address, which spent the global limit.
+        "/get-session": false,
       },
     },
     databaseHooks: {

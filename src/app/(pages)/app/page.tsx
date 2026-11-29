@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import ActivityCard from "@/components/ActivityCard";
 import ActivityCountdown from "@/components/ActivityCountdown";
+import MovedAppNotice from "@/components/MovedAppNotice";
 import MastatineLogo from "@/classic/MastatineLogo";
 import { getCachedUpcomingActivityCards } from "@/lib/activities-cached";
 import { getMyNextActivity, getSubscribedIds, type UpcomingActivityCard } from "@/lib/activities";
@@ -68,7 +69,14 @@ export default async function TodayPage(props: { searchParams: Promise<{ source?
   // The app is only for the installed app (see APP_HOME): in a browser tab the website is the experience.
   if ((await props.searchParams).source !== "pwa") redirect("/");
 
-  if (!(await getSession())) return <Welcome />;
+  if (!(await getSession())) {
+    return (
+      <>
+        <MovedAppNotice />
+        <Welcome />
+      </>
+    );
+  }
   const { user } = await requireUser({ next: APP_HOME });
 
   const { isMember } = await getMembership();
@@ -88,6 +96,7 @@ export default async function TodayPage(props: { searchParams: Promise<{ source?
   return (
     <div className="today">
       <h1 className="sr-only">Today</h1>
+      <MovedAppNotice />
 
       <section aria-labelledby="today-next">
         <h2 id="today-next" className="today__label">Next for you</h2>
