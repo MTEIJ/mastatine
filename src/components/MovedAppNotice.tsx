@@ -19,7 +19,7 @@ export default function MovedAppNotice() {
   if (!hydrated || standalone) return null;
 
   return (
-    <section aria-labelledby="moved-title" className={cardClass("setting-row mb-6")}>
+    <section aria-labelledby="moved-title" className={cardClass("setting-row m-4")}>
       <div className="setting-row__body">
         <h2 id="moved-title" className="setting-row__title">Mastatine moved to mastatine.com</h2>
         <p className="setting-row__text">
