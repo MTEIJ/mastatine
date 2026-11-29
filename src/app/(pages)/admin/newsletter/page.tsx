@@ -58,7 +58,7 @@ export default async function AdminNewsletter() {
             <tbody>
               {issues.map((issue) => (
                 <tr key={issue.id}>
-                  <td data-primary><Link href={`/admin/newsletter/${issue.id}`} className="font-medium hover:text-accent-text">{issue.subject}</Link></td>
+                  <td data-primary className="wrap-anywhere"><Link href={`/admin/newsletter/${issue.id}`} className="font-medium hover:text-accent-text">{issue.subject}</Link></td>
                   <td data-label="To" className="whitespace-nowrap text-sm text-muted">{AUDIENCE_LABEL[parseAudience(issue.audience)]}</td>
                   <td data-label="Status"><span className={issue.status === "draft" ? "text-muted" : badgeClass()}>{issue.status}</span></td>
                   <td data-label="Delivered" className="text-right tabular-nums">{issue.sent}</td>

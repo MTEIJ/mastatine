@@ -36,7 +36,7 @@ function StatsTable({ title, rows }: { title: string; rows: ActivityStat[] }) {
           <tbody>
             {rows.map((s) => (
               <tr key={s.id}>
-                <td data-primary><Link href={`/mastapps/activities/${s.id}`} className="font-medium">{s.name}</Link></td>
+                <td data-primary className="wrap-anywhere"><Link href={`/mastapps/activities/${s.id}`} className="font-medium">{s.name}</Link></td>
                 <td data-label="Committee">{s.committee_name}</td>
                 <td data-label="Start">{formatDateTime(s.starts_at)}</td>
                 <td data-label="Going" className="tabular-nums">{s.going}{s.subscription_limit ? ` / ${s.subscription_limit}` : ""}</td>

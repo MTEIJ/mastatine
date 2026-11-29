@@ -77,7 +77,7 @@ export default async function AdminNews(props: { searchParams: Promise<{ notice?
             <tbody>
               {posts.map((post) => (
                 <tr key={post.id}>
-                  <td data-primary>
+                  <td data-primary className="wrap-anywhere">
                     <Link href={`/news/${post.slug}`} className="font-medium hover:text-accent-text">{post.title}</Link>
                   </td>
                   <td data-label="Date" className="whitespace-nowrap text-muted">{formatDate(post.date)}</td>

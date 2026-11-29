@@ -144,7 +144,7 @@ export default async function AdminOverview() {
                 {topMasts.map((m, i) => (
                   <tr key={m.id}>
                     <td className="tabular-nums text-muted">{i + 1}</td>
-                    <td className="font-medium">{m.title}</td>
+                    <td className="font-medium wrap-anywhere">{m.title}</td>
                     <td className="text-right tabular-nums">{m.vote_count.toLocaleString("en-US")}</td>
                   </tr>
                 ))}

@@ -72,7 +72,7 @@ export default async function FinanceAccessPage(props: { searchParams: Promise<{
               ))}
               {roles.map((r) => (
                 <tr key={r.user_id}>
-                  <td className="font-medium">{r.name || "No name"}<span className="block text-xs font-normal text-muted">{r.email}</span></td>
+                  <td className="font-medium wrap-anywhere">{r.name || "No name"}<span className="block text-xs font-normal text-muted">{r.email}</span></td>
                   <td>{r.role === "treasurer" ? "Treasurer" : "Auditor"}</td>
                   <td className="text-muted">{r.granted_by_name}<span className="block text-xs">{when(r.granted_at)}</span></td>
                   <td className="text-right">

@@ -40,7 +40,7 @@ export default async function AdminAgenda(props: { searchParams: Promise<{ notic
           <tbody>
             {events.map((e) => (
               <tr key={e.id}>
-                <td data-primary className="font-medium">{e.title}</td>
+                <td data-primary className="font-medium wrap-anywhere">{e.title}</td>
                 <td data-label="When" className="whitespace-nowrap text-muted">{formatDateTime(e.starts_at)}</td>
                 <td data-label="Feed" className="text-muted">{e.is_visible ? "Shown" : "Hidden"}</td>
                 <td className="text-right"><Link href={`/admin/agenda/${e.id}`} className={buttonClass({ variant: "secondary", size: "sm" })}>Edit</Link></td>

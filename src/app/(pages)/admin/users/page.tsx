@@ -156,7 +156,7 @@ export default async function AdminUsers(props: { searchParams: Promise<{ q?: st
               const open = committees.filter((c) => !u.committees.some((own) => own.id === c.id));
               return (
                 <tr key={u.id}>
-                  <td data-primary className="font-medium">
+                  <td data-primary className="font-medium wrap-anywhere">
                     {u.name || "No name"}
                     {isMe && <Badge className="ml-2">You</Badge>}
                   </td>

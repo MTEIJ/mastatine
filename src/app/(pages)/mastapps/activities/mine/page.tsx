@@ -34,7 +34,7 @@ export default async function MyActivitiesPage() {
             <tbody>
               {activities.map((a) => (
                 <tr key={a.id}>
-                  <td data-primary>
+                  <td data-primary className="wrap-anywhere">
                     <Link href={`/mastapps/activities/${a.id}`} className="font-medium">{a.name}</Link>
                     {!a.is_visible && <Badge className="ml-2">hidden</Badge>}
                   </td>

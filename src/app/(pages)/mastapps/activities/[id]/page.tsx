@@ -235,7 +235,7 @@ export default async function ActivityPage(props: { params: Promise<{ id: string
                     <tbody>
                       {participants.map((p) => (
                         <tr key={p.id}>
-                          <td data-primary className="font-medium">{displayName(p)}</td>
+                          <td data-primary className="font-medium wrap-anywhere">{displayName(p)}</td>
                           {columns.map((group) => <td key={group} data-label={group}>{p.choices.find((c) => c.group === group)?.choice ?? "–"}</td>)}
                           <td data-label="Price" className="whitespace-nowrap text-right tabular-nums">{p.price_cents !== null ? formatEuro(p.price_cents) : "–"}</td>
                           <td data-label="Manage">

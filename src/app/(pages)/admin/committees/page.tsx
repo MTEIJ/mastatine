@@ -100,7 +100,7 @@ export default async function AdminCommittees() {
               const own = members.filter((m) => m.committee_id === c.id);
               return (
                 <tr key={c.id}>
-                  <td data-primary>
+                  <td data-primary className="wrap-anywhere">
                     <span className="font-medium">{c.name}</span>
                     {!c.is_public && <Badge className="ml-2 !bg-soft !text-muted">Hidden from site</Badge>}
                     {c.description && <span className="block text-xs font-normal text-muted">{c.description}</span>}

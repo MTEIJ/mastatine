@@ -122,7 +122,7 @@ export default async function OverviewView({ year }: { year: number }) {
             <tbody>
               {recent.entries.slice(0, 8).map((e) => (
                 <tr key={e.id} className={e.reversed_by_id ? "is-muted line-through" : undefined}>
-                  <td>
+                  <td className="wrap-anywhere">
                     <span className="font-medium">{e.description}</span>
                     <span className="block text-xs font-normal text-muted">{formatDate(e.occurred_on)} · {categoryLabel(e.category)}{e.counterparty && ` · ${e.counterparty}`}</span>
                   </td>

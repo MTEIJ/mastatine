@@ -89,7 +89,7 @@ export default async function AdminMasts(props: { searchParams: Promise<{ q?: st
                 <td data-primary>
                   <div className="flex items-center gap-3">
                     <Image src={mast.image_url} alt="" width={96} height={72} quality={60} className="h-10 w-14 rounded-sm object-cover" />
-                    <span className="font-medium">{mast.title}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">{mast.title}</span>
                   </div>
                 </td>
                 <td data-label="Submitted by">{mast.submitter_name}</td>

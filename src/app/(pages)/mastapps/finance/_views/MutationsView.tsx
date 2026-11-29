@@ -92,7 +92,7 @@ export default async function MutationsView({ access, params }: { access: Financ
                     {e.seq ?? <Badge className="!bg-soft !font-medium !text-muted no-underline" title={`Open: can still be changed until ${e.book_year} is closed`}>open</Badge>}
                   </td>
                   <td data-label="Date" className="whitespace-nowrap">{formatDate(e.occurred_on)}</td>
-                  <td data-primary>
+                  <td data-primary className="wrap-anywhere">
                     <span className="font-medium">{e.description}</span>
                     <span className="block text-xs text-muted">
                       {e.counterparty}
