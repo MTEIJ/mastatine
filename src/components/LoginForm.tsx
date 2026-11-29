@@ -8,6 +8,9 @@ import { Input, Label } from "@/components/ui/Field";
 
 type Status = "idle" | "sending" | "sent";
 
+/** Seconds before another link and code can be requested (the server allows three sends a minute). */
+const RESEND_COOLDOWN_S = 60;
+
 /**
  * After the link is opened, everyone passes the welcome page, which asks the newsletter question once.
  * New accounts choose a display name first, then continue to the welcome page.
@@ -24,6 +27,15 @@ export default function LoginForm({ next }: { next: string }) {
   const [error, setError] = useState("");
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((s) => s - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
 
   // The link often opens in a new tab: once it signs the visitor in, move this tab along too.
   useEffect(() => {
@@ -39,22 +51,45 @@ export default function LoginForm({ next }: { next: string }) {
     };
   }, [status, next]);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setStatus("sending");
+  /** Emails a sign-in link with a code; returns an error message, or "" when it was sent. */
+  async function sendLink(): Promise<string> {
     const target = destinations(next);
     const { error: authError } = await authClient.signIn.magicLink({
       email: email.trim().toLowerCase(),
       callbackURL: target.existing,
       newUserCallbackURL: target.created,
     });
-    if (authError) {
+    if (!authError) return "";
+    return authError.status === 429 ? "Too many attempts. Please wait a minute and try again." : "We could not send a link right now. Please try again.";
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setStatus("sending");
+    const failure = await sendLink();
+    if (failure) {
       setStatus("idle");
-      setError(authError.status === 429 ? "Too many attempts. Please wait a minute and try again." : "We could not send a link right now. Please try again.");
+      setError(failure);
       return;
     }
     setStatus("sent");
+    setResent(false);
+    setCooldown(RESEND_COOLDOWN_S);
+  }
+
+  async function handleResend() {
+    setError("");
+    setResending(true);
+    const failure = await sendLink();
+    setResending(false);
+    setCooldown(RESEND_COOLDOWN_S);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    setCode("");
+    setResent(true);
   }
 
   async function handleCode(e: React.FormEvent<HTMLFormElement>) {
@@ -100,9 +135,15 @@ export default function LoginForm({ next }: { next: string }) {
             {verifying ? "Checking…" : "Sign in with code"}
           </Button>
         </form>
-        <Button type="button" variant="secondary" size="sm" onClick={() => { setStatus("idle"); setCode(""); setError(""); }}>
-          Use a different email
-        </Button>
+        {resent && <p role="status" className="text-sm text-muted">We sent a new link and code. Use the newest email.</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={handleResend} disabled={resending || cooldown > 0}>
+            {resending ? "Sending…" : cooldown > 0 ? `Send a new code (${cooldown}s)` : "Send a new code"}
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => { setStatus("idle"); setCode(""); setError(""); setResent(false); }}>
+            Use a different email
+          </Button>
+        </div>
       </div>
     );
   }
