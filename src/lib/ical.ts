@@ -5,6 +5,11 @@ import type { CalendarEvent } from "@/lib/calendar-events";
 /** Events without an end time are shown as lasting this long. */
 const DEFAULT_DURATION_MS = 3 * 60 * 60 * 1000;
 const MAX_LINE_OCTETS = 75;
+/**
+ * Domain part of every event UID. Calendar apps match updates to events by UID, so it must never change, even when the
+ * site moves (it moved from mastatine.nl to mastatine.com); a new value would turn every event into a duplicate.
+ */
+const UID_DOMAIN = "mastatine.nl";
 
 const encoder = new TextEncoder();
 
@@ -48,7 +53,6 @@ export interface CalendarOptions {
 
 /** Builds a public iCalendar feed: name, time, place and organising committee only, plus a link to the activity. */
 export function buildCalendar(activities: UpcomingActivity[], { name, siteUrl, now = new Date() }: CalendarOptions, events: CalendarEvent[] = []): string {
-  const host = new URL(siteUrl).hostname;
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -65,7 +69,7 @@ export function buildCalendar(activities: UpcomingActivity[], { name, siteUrl, n
     const end = a.ends_at ?? new Date(a.starts_at.getTime() + DEFAULT_DURATION_MS);
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${a.id}@${host}`,
+      `UID:${a.id}@${UID_DOMAIN}`,
       `DTSTAMP:${utc(now)}`,
       `DTSTART:${utc(a.starts_at)}`,
       `DTEND:${utc(end)}`,
@@ -82,7 +86,7 @@ export function buildCalendar(activities: UpcomingActivity[], { name, siteUrl, n
     const end = e.ends_at ?? new Date(e.starts_at.getTime() + DEFAULT_DURATION_MS);
     lines.push(
       "BEGIN:VEVENT",
-      `UID:event-${e.id}@${host}`,
+      `UID:event-${e.id}@${UID_DOMAIN}`,
       `DTSTAMP:${utc(now)}`,
       `DTSTART:${utc(e.starts_at)}`,
       `DTEND:${utc(end)}`,

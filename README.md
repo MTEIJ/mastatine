@@ -41,10 +41,17 @@ Migrations run automatically on every container start. The app listens on `127.0
 proxy at it and make sure it **overwrites** `X-Forwarded-For` (rate limits trust it) and sets `Host`. Example Caddy block:
 
 ```
-mastatine.nl {
+mastatine.com {
     reverse_proxy 127.0.0.1:3000
 }
+
+www.mastatine.com, mastatine.nl, www.mastatine.nl {
+    redir https://mastatine.com{uri} permanent
+}
 ```
+
+Serve the app on one domain only, the one in `SITE_URL`: sign-in, session cookies and every generated link (emails,
+calendar feeds, sitemap) use it. Other domains only redirect. Mail stays on `mastatine.nl`.
 
 All settings are runtime environment variables (see `.env.example`), including `SHOP_URL`: change one and run
 `docker compose up -d`, no rebuild needed. Data lives in named volumes: `pgdata` (database), `uploads` (tower photos)
