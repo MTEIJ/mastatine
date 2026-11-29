@@ -30,8 +30,8 @@ export default function AboutPage() {
       <div className="container-prose prose-lite">
         <h2>Our mission</h2>
         <p>
-          We help students build a community, grow personally and professionally, and get to know the landscape around them, from the
-          Sint Pietersberg to the Maas, one mast at a time. We are an international, non-profit student association, and every student
+          We help students build a community and grow personally and professionally. Along the way, we explore the landscape around
+          Maastricht, one mast at a time. We are an international, non-profit student association, and every student
           in Maastricht is welcome.
         </p>
         <p>

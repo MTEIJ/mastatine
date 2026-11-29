@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { cacheLife } from "next/cache";
 import sql from "@/lib/db";
 import { MastSlide } from "@/lib/types";
@@ -8,9 +7,9 @@ import { PAGE_SIZE, listTowers, parseQuery, type TowerPage } from "@/lib/towers"
 import HeroCarousel from "@/classic/HeroCarousel";
 import TowerGrid from "@/classic/TowerGrid";
 import SubmitModal from "@/classic/SubmitModal";
-import Markdown from "@/components/Markdown";
-import { formatDate, getLatestNews } from "@/lib/news";
+import { getLatestNews } from "@/lib/news";
 import HomeHub from "@/components/HomeHub";
+import HomeIntro from "@/components/HomeIntro";
 import { getSession } from "@/lib/session";
 
 async function getFirstPage(q: string): Promise<TowerPage> {
@@ -85,94 +84,50 @@ export default async function HomePage(
     isSignedIn(),
   ]);
 
+  /*
+   * Visitors: the introduction (with Join and Submit), what is coming up, then the masts; the Mast of the Month is simply
+   * the grid's first card. Members already know who we are: what is coming up, the Mast of the Month banner, then the
+   * masts, with the banner's mast left out of the grid so it does not show twice.
+   */
+  if (!signedIn) {
+    return (
+      <>
+        <HomeIntro />
+        <Suspense fallback={null}>
+          <HomeHub news={latest} />
+        </Suspense>
+        <MastGrid firstPage={firstPage} q={q} />
+      </>
+    );
+  }
+
   return (
     <>
-      {/* ── lp-text: intro paragraph (visitors only: members know who we are) ── */}
-      {!signedIn && <section className="lp-text" id="lp-text-one">
-        <div className="lp-text-inside">
-          <h2 className="lp-text-title">Home</h2>
-          <div className="lp-text-content">
-            <h5 className="wp-block-heading has-text-align-center">
-              <strong>
-                M.A. Mastatine is the Master Association in Maastricht for students interested in masts, towers
-                and the infrastructure behind modern communication.{" "}
-                <span className="lp-more">
-                  We are an international, non-profit student association, founded in Maastricht on 12 November 2026. We
-                  help students build a community, grow personally and professionally, and get to know
-                  the landscape around them, from the Sint Pietersberg to the Maas, one mast at a time.
-                </span>
-              </strong>
-            </h5>
-            <p className="has-text-align-center text-center">Welcome. Have a look around.</p>
-          </div>
-        </div>
-      </section>}
-
-      {/* ── What is on: the one place on this page for it. Streamed, so the masts below are not held back. ── */}
+      {/* What is on, plus one line for the latest news. Streamed, so the masts below are not held back. */}
       <Suspense fallback={null}>
-        <HomeHub top={signedIn} />
+        <HomeHub top news={latest} />
       </Suspense>
 
-      {/* ── lp-slider: image carousel ── */}
       <section className="lp-slider-overlay" id="home">
         <div className="lp-dynamic-slider">
           <HeroCarousel masts={mastsOfMonth} />
         </div>
       </section>
 
-      {/* ── lp-posts: news & tower grid merged ── */}
+      <MastGrid firstPage={firstPage} q={q} excludeId={mastsOfMonth[0]?.id} />
+    </>
+  );
+}
+
+function MastGrid({ firstPage, q, excludeId }: { firstPage: TowerPage; q: string; excludeId?: string }) {
+  return (
+    <>
       <div id="towers" style={{ scrollMarginTop: "2rem" }} />
       <section id="lp-posts">
         <div className="lp-posts-inside">
-          <TowerGrid initialPage={firstPage} initialQuery={q}>
-            {latest && <article
-              className="post hentry news-card"
-              itemScope
-              itemType="http://schema.org/BlogPosting"
-              itemProp="blogPost"
-            >
-              <div className="news-card__top">
-                <span className="news-card__label">Latest news</span>
-                <Link href="/news" className="news-card__all">
-                  All news
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </Link>
-              </div>
-              <header className="entry-header" style={{ marginBottom: "0.4em" }}>
-                <h2 className="entry-title" itemProp="headline" style={{ fontSize: "1.15rem", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: "0.2em" }}>
-                  <Link href={`/news/${latest.slug}`} itemProp="mainEntityOfPage" rel="bookmark" style={{ color: "var(--navy-ink)" }}>
-                    {latest.title}
-                  </Link>
-                </h2>
-                <div className="entry-meta">
-                  <span className="onDate date">
-                    <time className="published" itemProp="datePublished" dateTime={latest.date}>
-                      {formatDate(latest.date)}
-                    </time>
-                  </span>
-                </div>
-              </header>
-              <div
-                className="entry-content"
-                itemProp="articleBody"
-                style={{
-                  flex: 1,
-                  minHeight: 0,
-                  fontSize: "1rem",
-                  lineHeight: 1.55,
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <Markdown>{latest.body}</Markdown>
-              </div>
-              <SubmitModal />
-            </article>}
-          </TowerGrid>
+          <TowerGrid initialPage={firstPage} initialQuery={q} excludeId={excludeId} toolbarAction={<SubmitModal variant="compact" />} />
         </div>
       </section>
-
-</>
+    </>
   );
 }

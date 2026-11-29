@@ -136,6 +136,10 @@
   .page-panel, .lp-text, .hub, .hero-carousel { border-radius: var(--shape-lg); }
   @media (max-width: 1023px) {
     .page-panel, .lp-text { border-radius: 0 0 var(--shape-lg) var(--shape-lg); }
+    /* Whatever opens the homepage sits flush under the square top bar too: a rounded top there shows orange slivers. */
+    .main > .home-intro:first-child,
+    .main > .lp-slider-overlay:first-child .hero-carousel,
+    .main > .hub:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
   }
 
   /* ── Full-screen app shell (not admin): an M3 top app bar on a warm surface ── */

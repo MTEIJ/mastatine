@@ -8,6 +8,8 @@ import "./m3.css";
 import "./controls.css";
 import "./surfaces.css";
 import "./screens.css";
+import "./focus.css";
+import "./home.css";
 import Sidebar from "@/classic/Sidebar";
 import SidebarAgenda from "@/classic/SidebarAgenda";
 import Colophon from "@/classic/Colophon";
@@ -51,13 +53,13 @@ export const metadata: Metadata = {
 
 /**
  * The browser's own bar: brand orange in a browser tab, but in the installed app the status bar takes the app bar's
- * surface colour, so the top of the screen reads as one bar (an orange strip above a grey bar looked like two headers).
+ * surface colour, so the top of the screen reads as one bar (an orange strip above a cream bar looked like two headers).
  * The colours are the --md-surface tokens in tokens.css, light and dark.
  */
 export const viewport: Viewport = {
   themeColor: [
     { media: "(display-mode: standalone) and (prefers-color-scheme: dark)", color: "#131417" },
-    { media: "(display-mode: standalone)", color: "#f3f4f6" },
+    { media: "(display-mode: standalone)", color: "#fff4e2" },
     { color: "#f57f20" },
   ],
   colorScheme: "light dark",

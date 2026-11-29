@@ -1,0 +1,49 @@
+/* The homepage: the visitor hero (HeroCarousel intro), the news line in the hub, and the grid's submit button. */
+@layer components {
+  /* ── Visitor introduction: the text, then the skyline standing on the name band (src/components/HomeIntro.tsx) ── */
+  .home-intro { margin-bottom: 2rem; overflow: hidden; border-radius: var(--shape-lg); background: var(--md-surface-container-lowest); color: var(--ink); }
+  .home-intro__text { max-width: 46rem; padding: 2.75rem 3rem 0.5rem; }
+  .main .home-intro__lead { margin: 0; color: var(--ink); font-size: clamp(1.4rem, 2.4vw, 1.75rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+  .home-intro__body { margin: 0.9rem 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
+  .home-intro__welcome { margin: 0.9rem 0 0; color: var(--accent-text); font-weight: 800; }
+  .home-intro__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .home-intro__btn { min-height: 3rem; padding-inline: 1.5rem; font-size: 1rem; }
+
+  /* The band runs to the panel's edges; the panel's own corners clip it, so no corner sits against a straight edge. */
+  .home-intro__foot { margin-top: 1.25rem; }
+  .home-intro__skyline { display: block; width: 100%; height: auto; }
+  .home-intro__skyline--phone { display: none; }
+  .home-intro__band { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 3rem; background: var(--md-inverse-surface); letter-spacing: 0.24em; text-transform: uppercase; }
+  .home-intro__name { color: var(--md-white); font-size: 1.05rem; font-weight: 900; }
+  .home-intro__name b { color: var(--md-brand); }
+  .home-intro__meta { color: rgb(255 255 255 / 0.65); font-size: 0.8rem; font-weight: 700; }
+
+  @media (max-width: 650px) {
+    .home-intro { margin-bottom: 1rem; }
+    .home-intro__text { padding: 1.5rem 1.25rem 0.25rem; }
+    .main .home-intro__lead { font-size: 1.3rem; }
+    .home-intro__body { font-size: 0.98rem; }
+    .home-intro__actions > * { flex: 1 1 9rem; }
+    .home-intro__foot { margin-top: 1rem; }
+    .home-intro__skyline--wide { display: none; }
+    .home-intro__skyline--phone { display: block; }
+    .home-intro__band { padding: 0.6rem 1.25rem; }
+    .home-intro__name { font-size: 0.95rem; }
+    .home-intro__meta { display: none; }
+  }
+
+  /* ── The latest news, one line at the foot of the hub ── */
+  .hub__news { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .hub__news-label { color: var(--accent-text); font-size: 0.78rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+  .hub__news-title { min-width: 0; flex: 1 1 12rem; overflow: hidden; color: var(--ink); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  .hub__news-title:hover { color: var(--accent-text); }
+  .hub__news-date { color: var(--muted); font-size: 0.875rem; }
+  @media (max-width: 650px) { .hub__news-date { display: none; } }
+  .hub__news-all { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--accent-text); font-size: 0.9rem; font-weight: 800; }
+
+  /* ── Submit a mast, at the end of the grid's sort and search bar ── */
+  .grid-action { display: flex; }
+  .grid-action .masts-submit { background: var(--md-surface-container-lowest); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .grid-action .masts-submit:hover { background: var(--md-primary-container); color: var(--ink); }
+  @media (max-width: 650px) { .grid-action .masts-submit { width: 100%; justify-content: center; } }
+}

@@ -3,10 +3,11 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import FullScreenApp from "./FullScreenApp";
+import FocusShell from "./FocusShell";
 import NewsletterBand from "./NewsletterBand";
 import { AppTabBar, AppTopBar } from "./AppChrome";
 import InstallBanner from "@/components/InstallBanner";
-import { isFullScreenAppPath, isInformationPath, isStandalonePath } from "@/lib/paths";
+import { isFocusPath, isFullScreenAppPath, isInformationPath, isStandalonePath } from "@/lib/paths";
 
 interface AppShellProps {
   /** The regular site chrome, rendered on the server and passed in. */
@@ -22,6 +23,7 @@ export default function AppShell({ sidebar, colophon, announcement, children }: 
   const pathname = usePathname();
 
   if (isStandalonePath(pathname)) return <>{children}</>;
+  if (isFocusPath(pathname)) return <FocusShell>{children}</FocusShell>;
 
   if (isFullScreenAppPath(pathname)) {
     return <FullScreenApp>{children}</FullScreenApp>;

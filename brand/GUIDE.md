@@ -18,7 +18,7 @@ Short reference so every sticker, shirt and page looks like it comes from the sa
 | Coral red | `#e5432a` | horizon tint, thin accent lines, ribbons |
 | Peach | `#ffb15a` | top of the sky gradient |
 
-Retired: navy `#0f2254` (old merch and the current website theme; the site has not been restyled yet).
+Retired: navy `#0f2254` (old merch only). The website uses ink and cream as its neutrals; see `src/app/tokens.css`.
 Sky gradient on the primary sticker: peach, then orange, then coral at the horizon.
 
 ## Logo
@@ -74,7 +74,7 @@ Sky gradient on the primary sticker: peach, then orange, then coral at the horiz
 
 ## Still open
 
-- Restyle the website (navy and Lato to ink, orange, cream, coral) as its own step.
+- Website type: body text stays Lato; decide whether headings move to Barlow Condensed.
 - Confirm the exact wording of the typeface credit with S.A. Astatine.
 - The About page still says M.A. Mastatine is "not affiliated with, endorsed by or connected to" S.A. Astatine.
   Decide whether that still reads as true now that the board overlaps.

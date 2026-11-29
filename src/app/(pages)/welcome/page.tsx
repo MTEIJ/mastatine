@@ -6,7 +6,7 @@ import { safeNextPath } from "@/lib/safe-redirect";
 import { requireUser } from "@/lib/session";
 import { answerNewsletterPrompt } from "./actions";
 import { Button } from "@/components/ui/Button";
-import { cardClass } from "@/components/ui/classes";
+import { FocusHeading } from "@/classic/FocusShell";
 
 export const metadata: Metadata = { title: "Welcome", robots: { index: false } };
 
@@ -30,25 +30,24 @@ export default async function WelcomePage(props: { searchParams: Promise<{ next?
   }
 
   return (
-    <div className="container-prose flex justify-center pb-10 pt-20 sm:py-24">
-      <div className="w-full max-w-md">
-        <h1 className="text-4xl font-extrabold sm:text-5xl">You are signed in</h1>
-        <p className="mt-3 text-muted">One question before you go: would you like the newsletter? The best masts, the news and what is coming up.</p>
-        <form action={answerNewsletterPrompt} className={cardClass("mt-8 space-y-3 p-6 sm:p-8")}>
-          <input type="hidden" name="next" value={next} />
-          <Button type="submit" name="answer" value="yes" variant="primary" className="w-full py-3">Yes, send me the newsletter</Button>
+    <>
+      <FocusHeading title="Want the newsletter?">You are signed in. One quick question: the best masts, the news and what is coming up, by email.</FocusHeading>
+      <ul className="mb-6 space-y-2 text-sm text-muted">
+        {PROMISES.map((promise) => (
+          <li key={promise} className="flex gap-3">
+            <span className="mt-0.5 text-accent-text" aria-hidden>✓</span>
+            {promise}
+          </li>
+        ))}
+      </ul>
+      <form action={answerNewsletterPrompt} className="space-y-3">
+        <input type="hidden" name="next" value={next} />
+        <Button type="submit" name="answer" value="yes" variant="primary" className="w-full py-3 text-base">Yes, send it to me</Button>
+        <div className="grid grid-cols-2 gap-3">
           <Button type="submit" name="answer" value="no" variant="secondary" className="w-full py-3">No thanks</Button>
-          <Button type="submit" name="answer" value="later" variant="ghost" className="w-full">Not now</Button>
-        </form>
-        <ul className="mt-6 space-y-2 text-sm text-muted">
-          {PROMISES.map((promise) => (
-            <li key={promise} className="flex gap-3">
-              <span className="mt-0.5 text-accent-text" aria-hidden>✓</span>
-              {promise}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+          <Button type="submit" name="answer" value="later" variant="ghost" className="w-full py-3">Not now</Button>
+        </div>
+      </form>
+    </>
   );
 }

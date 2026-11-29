@@ -4,7 +4,7 @@ import { getSubscribedIds, type UpcomingActivityCard } from "@/lib/activities";
 import { getMembership } from "@/lib/membership";
 import { getSession } from "@/lib/session";
 import ActivityCard from "@/components/ActivityCard";
-import { buttonClass } from "@/components/ui/classes";
+import { formatDate, type NewsPost } from "@/lib/news";
 
 const CARDS = 3;
 const ACTIVITIES = "/mastapps/activities";
@@ -32,12 +32,28 @@ async function loadHub() {
   return { session, activities, going };
 }
 
-/**
- * The homepage's way into the association's life: the next activities for everyone, and for signed-in people one-tap
- * shortcuts to the MastApps. Signed-out visitors get a reason to sign in instead.
- */
-export default async function HomeHub({ top = false }: { /** Leads the page (signed in), instead of following the hero. */ top?: boolean }) {
-  const { session, activities, going } = await loadHub();
+interface HomeHubProps {
+  /** Leads the page (signed in), instead of following the hero. */
+  top?: boolean;
+  /** The latest news post, shown as one line under the activities. */
+  news?: NewsPost | null;
+}
+
+/** The latest news as a single line: a pointer to the post, not the post itself. */
+function NewsLine({ post }: { post: NewsPost }) {
+  return (
+    <div className="hub__news">
+      <span className="hub__news-label">Latest news</span>
+      <Link href={`/news/${post.slug}`} className="hub__news-title">{post.title}</Link>
+      <time className="hub__news-date" dateTime={post.date}>{formatDate(post.date)}</time>
+      <Link href="/news" className="hub__news-all">All news <Arrow /></Link>
+    </div>
+  );
+}
+
+/** The homepage's way into the association's life: the next activities, and one line for the latest news. */
+export default async function HomeHub({ top = false, news = null }: HomeHubProps) {
+  const { activities, going } = await loadHub();
 
   return (
     <section className={top ? "hub hub--top" : "hub"} aria-labelledby="hub-title">
@@ -56,14 +72,7 @@ export default async function HomeHub({ top = false }: { /** Leads the page (sig
         </ul>
       )}
 
-      {!session && (
-        <div className="hub__invite">
-          <p>
-            <strong>Join in.</strong> Sign in with just your email to sign up for activities and use the MastApps.
-          </p>
-          <Link href="/login" className={buttonClass({ variant: "primary", size: "sm" })}>Sign in</Link>
-        </div>
-      )}
+      {news && <NewsLine post={news} />}
     </section>
   );
 }

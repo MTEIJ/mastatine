@@ -3,7 +3,8 @@
  * utility and component refers to these names (stylelint enforces it: no hex colours or hard-coded corner radii
  * elsewhere in src/app).
  *
- *   --md-*        Material 3 colour roles, generated from the brand orange (#f57f20). Prefer these in new CSS.
+ *   --md-*        Material 3 colour roles, generated from the brand orange (#f57f20), with the brand guide's ink (#161616)
+ *                 and cream (#fff4e2) as the neutrals (brand/GUIDE.md). Prefer these in new CSS.
  *   --shape-*     the M3 corner scale. In Tailwind: rounded-xs ... rounded-2xl, rounded-full.
  *   --spring-*    expressive motion, plus --ease-emphasized for colour and opacity.
  *   --shadow-*    elevation for floating surfaces.
@@ -21,22 +22,22 @@
   --md-primary-container: #ffe2cc;
   --md-on-primary-container: #331200;
   --md-secondary: #765848;
-  --md-secondary-container: #e3e6ec;
-  --md-on-secondary-container: #1c2028;
+  --md-secondary-container: #f5e4cc;
+  --md-on-secondary-container: #2b1d0e;
   --md-tertiary: #4a5c92;
   --md-tertiary-container: #dbe1ff;
   --md-on-tertiary-container: #00174b;
   --md-brand: #f57f20;
-  --md-surface: #f3f4f6;
-  --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #eceef1;
-  --md-surface-container: #e6e8ec;
-  --md-surface-container-high: #e0e3e8;
-  --md-surface-container-highest: #d9dce2;
-  --md-on-surface: #1a1d23;
-  --md-on-surface-variant: #464c58;
-  --md-outline: #6b7280;
-  --md-outline-variant: #c9ced6;
+  --md-surface: #fff4e2;
+  --md-surface-container-lowest: #fffbf5;
+  --md-surface-container-low: #fbf0e0;
+  --md-surface-container: #f6e8d4;
+  --md-surface-container-high: #f0e0c9;
+  --md-surface-container-highest: #e9d7bd;
+  --md-on-surface: #161616;
+  --md-on-surface-variant: #574a3c;
+  --md-outline: #7d6d5c;
+  --md-outline-variant: #e4d2b8;
 
   /* ── Shape scale ── */
   --shape-xs: 4px;
@@ -74,18 +75,19 @@
   --md-secondary-fixed: #e3d0c5;
   --md-secondary-fixed-dim: #ecbfa3;
   --md-tertiary-fixed-dim: #b3c5ff;
-  --md-surface-bright: #f8f9fb; /* between white and the surface: table heads, hovered rows */
-  --md-outline-subtle: #dde1e7; /* hairlines in the dense admin views */
+  --md-surface-bright: #fff8ee; /* between white and the surface: table heads, hovered rows */
+  --md-outline-subtle: #efdfc8; /* hairlines in the dense admin views */
   --md-error: #b91c1c;
   --md-warning: #b45309; /* nearly over a limit */
   --md-success: #15803d;
+  --md-coral: #e5432a; /* the brand coral: thin accent lines, ribbons, the warning light on a mast; never body text */
   --md-online: #3ddc84; /* the announcement bar's live pulse */
-  --md-navy: #0f2254; /* the association's second colour, from the original site; a fill (badges, the mast grid button) */
-  --md-navy-ink: #0f2254; /* navy as a text colour: the same in light, a light blue in dark */
+  --md-navy: #161616; /* the brand ink as a fill (badges, the mast grid button); the name is kept from the retired navy */
+  --md-navy-ink: #161616; /* ink as a heading colour: near-black in light, cream in dark */
   --md-on-fill: #ffffff; /* text on the navy and orange fills (badges, the announcement bar), white in both schemes */
   --md-white: #ffffff; /* a real white: text-white on fills, the email preview's paper */
-  --md-inverse-surface: #111a25; /* a dark backdrop, behind photos */
-  --md-link-hover: #1c1399; /* the original site's link hover blue */
+  --md-inverse-surface: #161616; /* a dark backdrop, behind photos */
+  --md-link-hover: #b8321c; /* link hover: the brand coral, darkened to read on cream */
 
   /* ── Elevation ── */
   --shadow-sm: 0 1px 2px rgb(10 20 40 / 0.06), 0 6px 16px -8px rgb(10 20 40 / 0.14);
@@ -130,7 +132,7 @@
 /*
  * ── Dark scheme (the same seed, M3 dark roles) ── On when <html data-theme="dark">. The theme script in layout.tsx sets
  * it: the installed app follows the device setting, the website is light unless the visitor picks dark in the footer.
- * Cards are a step lighter than the page (in the light scheme they are white on grey), so "lowest" is the card colour
+ * Cards are a step lighter than the page (in the light scheme they are near-white on cream), so "lowest" is the card colour
  * here too, not the darkest surface.
  */
 :root { color-scheme: light; }
@@ -164,9 +166,9 @@
   --md-error: #ff8a80;
   --md-warning: #f3a95e;
   --md-success: #6bd492;
-  --md-navy: #2a4590;
-  --md-navy-ink: #b3c5ff;
-  --md-link-hover: #b3c5ff;
+  --md-navy: #2e2a26;
+  --md-navy-ink: #fff4e2;
+  --md-link-hover: #ff9a7f;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 16px -8px rgb(0 0 0 / 0.5);
   --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -12px rgb(0 0 0 / 0.6);
   --elevation-1: 0 1px 2px rgb(0 0 0 / 0.4);

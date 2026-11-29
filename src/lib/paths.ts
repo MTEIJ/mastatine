@@ -14,6 +14,13 @@ export function isStandalonePath(pathname: string): boolean {
   return pathname.startsWith("/p/");
 }
 
+const FOCUS_PATHS = ["/login", "/welcome", "/account/name"];
+
+/** Signing in and finishing an account: one focused card, without the sidebar, footer or announcement. */
+export function isFocusPath(pathname: string): boolean {
+  return FOCUS_PATHS.includes(pathname);
+}
+
 /** Individual MastApps (/mastapps/<app>/...) and the admin area open full screen; the MastApps overview itself stays inside the website. */
 export function isFullScreenAppPath(pathname: string): boolean {
   return pathname.startsWith("/mastapps/") || isAdminPath(pathname);

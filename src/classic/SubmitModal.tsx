@@ -3,13 +3,15 @@
 import { useId, useRef, useState } from "react";
 import SubmitForm from "./SubmitForm";
 import { MASTS_CHANGED_EVENT } from "@/lib/events";
+import { buttonClass } from "@/components/ui/classes";
 
 /**
  * The submit button and its form, in the shared dialog (a centred card on wide screens, a bottom sheet on phones; see
  * dialog.modal in globals.css). The button: "card" is the full-width one in the homepage card, "compact" the Masts page
- * toolbar button, "fab" the small round + in the masts feed's top row.
+ * toolbar button (and the homepage grid's), "fab" the small round + in the masts feed's top row, "hero" the second action
+ * in the homepage introduction.
  */
-export default function SubmitModal({ variant = "card" }: { variant?: "card" | "compact" | "fab" } = {}) {
+export default function SubmitModal({ variant = "card" }: { variant?: "card" | "compact" | "fab" | "hero" } = {}) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   // A fresh form every time the dialog opens.
@@ -42,6 +44,10 @@ export default function SubmitModal({ variant = "card" }: { variant?: "card" | "
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
             <path d="M12 5v14M5 12h14" />
           </svg>
+        </button>
+      ) : variant === "hero" ? (
+        <button type="button" onClick={open} className={buttonClass({ variant: "secondary" }, "home-intro__btn")} aria-haspopup="dialog">
+          Submit a mast
         </button>
       ) : variant === "compact" ? (
         <button type="button" onClick={open} className="masts-submit" aria-haspopup="dialog">

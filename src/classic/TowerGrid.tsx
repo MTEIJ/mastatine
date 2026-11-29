@@ -28,7 +28,10 @@ interface TowerGridProps {
    * "page": the Masts page, a plain toolbar above the grid (search field, sort chips and `toolbarAction`, e.g. submit).
    */
   variant?: "home" | "page";
+  /** Shown in the toolbar: the Masts page's toolbar row, or the end of the homepage's sort/search bar. */
   toolbarAction?: React.ReactNode;
+  /** A mast already featured above the grid (the Mast of the Month), left out so it does not show twice. */
+  excludeId?: string;
 }
 
 async function fetchPage(sort: SortKey, q: string, offset: number): Promise<TowerPage> {
@@ -38,7 +41,7 @@ async function fetchPage(sort: SortKey, q: string, offset: number): Promise<Towe
   return res.json();
 }
 
-export default function TowerGrid({ initialPage, initialQuery, children, variant = "home", toolbarAction }: TowerGridProps) {
+export default function TowerGrid({ initialPage, initialQuery, children, variant = "home", toolbarAction, excludeId }: TowerGridProps) {
   const [towers, setTowers] = useState<Tower[]>(initialPage.towers);
   const [hasMore, setHasMore] = useState(initialPage.hasMore);
   const [loading, setLoading] = useState(false);
@@ -173,6 +176,8 @@ export default function TowerGrid({ initialPage, initialQuery, children, variant
   const openTower = selectedTower ? (towers.find((t) => t.id === selectedTower.id) ?? selectedTower) : null;
 
   const query = searchValue.trim();
+  // The featured mast is only left out of the default view: searching or re-sorting shows every match.
+  const hideFeatured = sortKey === "rating" && !query;
 
   const controls = (
       <div ref={controlsRef} className="grid-controls" data-visible={gridInView} data-open={panelOpen}>
@@ -209,6 +214,7 @@ export default function TowerGrid({ initialPage, initialQuery, children, variant
             </svg>
             Feed
           </Link>
+          {toolbarAction && <div className="grid-action">{toolbarAction}</div>}
         </div>
       </div>
   );
@@ -255,7 +261,7 @@ export default function TowerGrid({ initialPage, initialQuery, children, variant
 
       <div ref={gridRef} className={`content-masonry${loading ? " is-loading" : ""}`}>
         {children}
-        {towers.map((tower) => (
+        {towers.filter((tower) => !hideFeatured || tower.id !== excludeId).map((tower) => (
           <TowerCard
             key={tower.id}
             tower={tower}
