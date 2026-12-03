@@ -3,6 +3,8 @@ import CalendarSubscribe from "@/components/CalendarSubscribe";
 import { getCachedAgenda } from "@/lib/agenda-cached";
 import { getMembership } from "@/lib/membership";
 import { formatDayNumber, formatMonthShort, formatTime } from "@/lib/datetime";
+import { hiddenAppSlugs } from "@/lib/mastapp-visibility";
+import { getSession } from "@/lib/session";
 
 const AGENDA_ITEMS = 4;
 
@@ -13,6 +15,10 @@ export default async function SidebarAgenda() {
     console.error("Failed to load the sidebar agenda:", (error as Error).message);
     return [];
   });
+  // When an admin hid Activities (Admin › MastApps), its pages 404 for everyone else, so do not link to them.
+  const [hidden, session] = await Promise.all([hiddenAppSlugs(), getSession().catch(() => null)]);
+  const linkActivities = session?.user.role === "admin" || !hidden.has("activities");
+  const linkable = (href: string | null | undefined) => (href && (linkActivities || !href.startsWith("/mastapps/activities")) ? href : null);
 
   return (
     <section className="agenda" aria-labelledby="agenda-title">
@@ -34,15 +40,16 @@ export default async function SidebarAgenda() {
                 </span>
               </>
             );
+            const href = linkable(a.href);
             return (
               <li key={a.key}>
-                {a.href ? <Link href={a.href} className="agenda__item">{content}</Link> : <div className="agenda__item">{content}</div>}
+                {href ? <Link href={href} className="agenda__item">{content}</Link> : <div className="agenda__item">{content}</div>}
               </li>
             );
           })}
         </ul>
       )}
-      <Link href="/mastapps/activities" className="agenda__all">All activities &rarr;</Link>
+      {linkActivities && <Link href="/mastapps/activities" className="agenda__all">All activities &rarr;</Link>}
       <CalendarSubscribe className="cal-btn--inline cal-btn--quiet" />
     </section>
   );

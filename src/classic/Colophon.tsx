@@ -2,8 +2,13 @@ import MastatineLogo from "./MastatineLogo";
 import Link from "next/link";
 import { siteUrl } from "@/lib/env";
 import ThemeToggle from "@/components/ThemeToggle";
+import { hiddenAppSlugs } from "@/lib/mastapp-visibility";
+import { getSession } from "@/lib/session";
 
-export default function Colophon() {
+export default async function Colophon() {
+  // Merch can be hidden under Admin › MastApps; admins keep the link so they can still reach the shop.
+  const [hidden, session] = await Promise.all([hiddenAppSlugs(), getSession().catch(() => null)]);
+  const showMerch = session?.user.role === "admin" || !hidden.has("merch");
   return (
     <aside id="colophon" className="footer-three cryout" itemScope itemType="http://schema.org/WPSideBar">
       <div id="colophon-inside">
@@ -56,7 +61,7 @@ export default function Colophon() {
                 { label: "Newsletter", href: "/newsletter", external: false },
                 { label: "Calendar", href: `${siteUrl()}/calendar.ics`.replace(/^https?:/, "webcal:"), external: false },
                 { label: "Sign in", href: "/login", external: false },
-                { label: "Merch", href: "/shop", external: false },
+                ...(showMerch ? [{ label: "Merch", href: "/shop", external: false }] : []),
               ].map(({ label, href, external }) => (
                 <li key={label} style={{ marginBottom: "0.25em" }}>
                   <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a>

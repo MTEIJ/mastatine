@@ -12,10 +12,12 @@ interface NavItem {
   href: string;
   external?: boolean;
   children?: NavItem[];
+  /** The MastApp this link opens: left out when an admin hid that app. */
+  app?: string;
 }
 
-function buildNav(): NavItem[] {
-  return [
+function buildNav(hiddenApps: readonly string[]): NavItem[] {
+  const items: NavItem[] = [
   { label: "Home", href: "/" },
   {
     label: "Association",
@@ -29,10 +31,11 @@ function buildNav(): NavItem[] {
       { label: "Contact", href: "/contact" },
     ],
   },
-  { label: "Activities", href: "/mastapps/activities" },
+  { label: "Activities", href: "/mastapps/activities", app: "activities" },
   { label: "MastApps", href: "/mastapps" },
-  { label: "Merch", href: "/shop" },
+  { label: "Merch", href: "/shop", app: "merch" },
   ];
+  return items.filter((item) => !(item.app && hiddenApps.includes(item.app)));
 }
 
 function NavNode({ item, depth = 0, onNavigate }: { item: NavItem; depth?: number; onNavigate?: () => void }) {
@@ -128,7 +131,7 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate: () => vo
 
 export default function Sidebar({ agenda }: { /** Upcoming activities, rendered on the server. */ agenda?: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { signedIn } = useAccountState();
+  const { signedIn, hiddenApps } = useAccountState();
   const sidebarRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -261,7 +264,7 @@ export default function Sidebar({ agenda }: { /** Upcoming activities, rendered 
                 <span>Menu</span>
               </h3>
               <div>
-                <NavList items={buildNav()} onNavigate={() => setMobileOpen(false)} />
+                <NavList items={buildNav(hiddenApps)} onNavigate={() => setMobileOpen(false)} />
               </div>
             </nav>
 

@@ -33,7 +33,7 @@ export default async function MastAppsAdminPage(props: { searchParams: Promise<{
       )}
 
       <p className="text-sm text-muted">
-        Hide an app that is not ready yet. A hidden app has no tile on the MastApps page and its pages are not found for anyone but admins.
+        Hide an app that is not ready yet. A hidden app has no tile on the MastApps page, its links leave the menu, footer and app tab bar, and its pages are not found for anyone but admins.
         Admins still see it, marked <strong>Hidden</strong>, so you can keep trying it out. Nothing is deleted: show it again and it is back as
         it was.
       </p>

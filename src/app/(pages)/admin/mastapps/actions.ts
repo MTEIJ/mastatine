@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/session";
 
 const PAGE = "/admin/mastapps";
 
-/** Hide or show one MastApp on the hub. Only apps from getApps() can be hidden; Admin and Finance always stay. */
+/** Hide or show one MastApp on the hub. Only apps from getApps() can be hidden; Admin and Finance always stay. Hiding Merch also hides /shop. */
 export async function setAppHidden(formData: FormData) {
   const admin = await requireAdmin();
   const slug = String(formData.get("slug") ?? "");
@@ -23,6 +23,7 @@ export async function setAppHidden(formData: FormData) {
   } else {
     await sql`DELETE FROM hidden_mastapps WHERE slug = ${slug}`;
   }
-  revalidatePath("/mastapps", "layout");
+  // The sidebar, footer and app tab bar link to apps too, so refresh every page.
+  revalidatePath("/", "layout");
   redirect(`${PAGE}?notice=${hide ? "hidden" : "shown"}`);
 }
