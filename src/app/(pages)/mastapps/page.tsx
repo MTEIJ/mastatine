@@ -6,6 +6,7 @@ import FinanceAppTile from "@/components/FinanceAppTile";
 import { getApps } from "@/content/apps";
 import { getCachedUpcomingActivities } from "@/lib/activities-cached";
 import { formatDayMonth, formatTime } from "@/lib/datetime";
+import { hiddenAppSlugs } from "@/lib/mastapp-visibility";
 import { countMembershipRequests, getMembership } from "@/lib/membership";
 import { getSession } from "@/lib/session";
 
@@ -30,15 +31,20 @@ async function nextActivityLine(): Promise<string | null> {
   }
 }
 
+async function isAdmin(): Promise<boolean> {
+  const session = await getSession();
+  return session?.user.role === "admin";
+}
+
 /** Membership requests waiting, for the admin tile; 0 for everyone else (the count is never sent to them). */
 async function membershipRequestsForAdmin(): Promise<number> {
-  const session = await getSession();
-  return session?.user.role === "admin" ? countMembershipRequests() : 0;
+  return (await isAdmin()) ? countMembershipRequests() : 0;
 }
 
 export default async function MastAppsPage() {
-  const apps = getApps();
-  const [next, requests] = await Promise.all([nextActivityLine(), membershipRequestsForAdmin()]);
+  const [next, requests, hidden, admin] = await Promise.all([nextActivityLine(), membershipRequestsForAdmin(), hiddenAppSlugs(), isAdmin()]);
+  // Apps hidden under Admin › MastApps are left out, except for admins, who see them marked so they can try them.
+  const apps = getApps().filter((app) => admin || !hidden.has(app.slug));
 
   return (
     <>
@@ -48,7 +54,7 @@ export default async function MastAppsPage() {
         <ul className="app-grid">
           {apps.map((app) => (
             <li key={app.slug}>
-              <AppTile app={app} detail={app.slug === "activities" ? next : undefined} />
+              <AppTile app={app} detail={app.slug === "activities" ? next : undefined} hidden={hidden.has(app.slug)} />
             </li>
           ))}
           <FinanceAppTile />
