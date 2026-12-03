@@ -42,11 +42,13 @@ interface Tab {
   href: string;
   icon: ReactNode;
   isCurrent: (pathname: string) => boolean;
+  /** The MastApp this tab opens: dropped when an admin hid that app. */
+  app?: string;
 }
 
 const TABS: Tab[] = [
   { label: "Today", href: TODAY_HREF, icon: TodayIcon, isCurrent: (p) => p === "/" || p === "/app" },
-  { label: "Activities", href: "/mastapps/activities", icon: Icons.activities, isCurrent: (p) => under(p, "/mastapps/activities") },
+  { label: "Activities", app: "activities", href: "/mastapps/activities", icon: Icons.activities, isCurrent: (p) => under(p, "/mastapps/activities") },
   { label: "Masts", href: "/masts/feed", icon: MastsIcon, isCurrent: (p) => under(p, "/masts") },
   { label: "Apps", href: "/mastapps", icon: Icons.dashboard, isCurrent: (p) => (under(p, "/mastapps") && !under(p, "/mastapps/activities")) || under(p, "/admin") },
   { label: "You", href: "/account", icon: YouIcon, isCurrent: (p) => under(p, "/account") },
@@ -118,12 +120,14 @@ export function AppTopBar() {
 /** Bottom navigation bar: Today, Activities, Masts, Apps, You. Only for people who are signed in (the others have nothing to navigate). */
 export function AppTabBar() {
   const pathname = usePathname();
-  const { signedIn } = useAccountState();
+  const { signedIn, hiddenApps } = useAccountState();
   if (!signedIn) return null;
+  // An app an admin hid (Admin › MastApps) loses its tab too.
+  const tabs = TABS.filter((tab) => !(tab.app && hiddenApps.includes(tab.app)));
 
   return (
     <nav className="tabbar only-app" aria-label="Main">
-      {TABS.map((tab) => (
+      {tabs.map((tab) => (
         <Link key={tab.label} href={tab.href} className="tabbar__tab" aria-current={tab.isCurrent(pathname) ? "page" : undefined}>
           {/* The pill behind the icon is the M3 active indicator; it springs open on the current tab. */}
           <span className="tabbar__icon">{tab.icon}</span>

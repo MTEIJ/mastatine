@@ -29,6 +29,7 @@ export const ADMIN_GROUPS: readonly AdminNavGroup[] = [
       { label: "Newsletter", href: "/admin/newsletter" },
       { label: "Documents", href: "/admin/documents" },
       { label: "Masts", href: "/admin/masts" },
+      { label: "MastApps", href: "/admin/mastapps" },
     ],
   },
 ];

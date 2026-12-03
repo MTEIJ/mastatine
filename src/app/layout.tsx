@@ -17,6 +17,7 @@ import AppShell from "@/classic/AppShell";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import PwaBoot from "@/components/PwaBoot";
 import { AccountStateProvider } from "@/components/AccountState";
+import { hiddenAppSlugs } from "@/lib/mastapp-visibility";
 import { getFinanceAccess } from "@/lib/finance-access";
 import { getAnnouncement } from "@/lib/announcement";
 import { siteUrl } from "@/lib/env";
@@ -87,14 +88,16 @@ export const instant = false;
 async function readAccountState() {
   try {
     const session = await getSession();
+    const isAdmin = session?.user.role === "admin";
     return {
       signedIn: Boolean(session),
-      isAdmin: session?.user.role === "admin",
+      isAdmin,
       isFinance: session ? (await getFinanceAccess()) !== null : false,
+      hiddenApps: isAdmin ? [] : [...(await hiddenAppSlugs())],
     };
   } catch (error) {
     console.error("Failed to read the session:", (error as Error).message);
-    return { signedIn: false, isAdmin: false, isFinance: false };
+    return { signedIn: false, isAdmin: false, isFinance: false, hiddenApps: [] };
   }
 }
 
