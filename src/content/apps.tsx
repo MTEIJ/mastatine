@@ -13,8 +13,8 @@ export interface MastApp {
   icon: ReactNode;
   /** Pages of this app, shown in its full-screen sidebar. */
   nav?: { label: string; href: string; icon: ReactNode; /** Only shown to signed-in visitors. */ needsLogin?: boolean }[];
-  /** Who can use it, when not everyone: shown as a badge on the hub tile. */
-  access?: string;
+  /** Who can use it, when not everyone. The hub only shows the tile to them (Admin and Finance have their own tiles). */
+  audience?: "members" | "committees";
   /** Material 3 Expressive look: the shape behind the icon and the colour role of the tile. */
   shape: ShapeName;
   tone: Tone;
@@ -84,7 +84,6 @@ export const ADMIN_APP: MastApp = {
   icon: Icons.admin,
   shape: "cookie6",
   tone: "neutral",
-  access: "Admins",
 };
 
 /** Finance is only for the treasurer and auditors (set on the server). It is not in getApps(), so it never shows for anyone else. */
@@ -101,7 +100,6 @@ export const FINANCE_APP: MastApp = {
   ),
   shape: "clover4",
   tone: "tertiary",
-  access: "Treasurer",
 };
 
 export function getApps(isAdmin = false): MastApp[] {
@@ -129,7 +127,7 @@ export function getApps(isAdmin = false): MastApp[] {
       icon: Icons.minutes,
       shape: "cookie4",
       tone: "tertiary",
-      access: "Committees",
+      audience: "committees",
       nav: [
         { label: "Dashboard", href: "/mastapps/minutes", icon: Icons.dashboard },
         { label: "Meetings", href: "/mastapps/minutes/meetings", icon: <ListIcon /> },
@@ -143,7 +141,7 @@ export function getApps(isAdmin = false): MastApp[] {
       icon: Icons.quotes,
       shape: "clover4",
       tone: "secondary",
-      access: "Members",
+      audience: "members",
       nav: [
         { label: "All quotes", href: "/mastapps/quotes", icon: <ListIcon /> },
         { label: "Statistics", href: "/mastapps/quotes/statistics", icon: <ChartIcon /> },
@@ -158,7 +156,7 @@ export function getApps(isAdmin = false): MastApp[] {
       icon: Icons.quests,
       shape: "cookie6",
       tone: "primary",
-      access: "Members",
+      audience: "members",
       nav: [
         { label: "Quests", href: "/mastapps/quests", icon: <ListIcon /> },
         { label: "Feed", href: "/mastapps/quests/feed", icon: <CheckIcon />, needsLogin: true },

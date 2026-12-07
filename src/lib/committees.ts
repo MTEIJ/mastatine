@@ -28,6 +28,13 @@ export async function isCommitteeMember(user: Viewer, committeeId: string | null
   return !!row;
 }
 
+/** Whether a user sits on any committee (admins count): who the Minutes app is for. */
+export async function isInAnyCommittee(user: Viewer): Promise<boolean> {
+  if (user.role === "admin") return true;
+  const [row] = await sql`SELECT 1 FROM committee_members WHERE user_id = ${user.id} LIMIT 1`;
+  return !!row;
+}
+
 /** Members of one committee, for handing out action points. */
 export function getCommitteePeople(committeeId: string) {
   return sql<Person[]>`

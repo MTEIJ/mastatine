@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ShapeIcon from "@/components/ui/ShapeIcon";
 import type { MastApp } from "@/content/apps";
-import { Badge } from "@/components/ui/Card";
 
 function Arrow({ external }: { external?: boolean }) {
   return (
@@ -16,20 +15,16 @@ interface AppTileProps {
   app: MastApp;
   /** A live line under the description, such as the next activity on the hero tile. */
   detail?: ReactNode;
-  /** Hidden by an admin: only admins get the tile, with a badge saying so. */
-  hidden?: boolean;
 }
 
 /** A Material 3 Expressive tile: tonal container, shaped icon, and a corner that morphs when pressed. */
-export default function AppTile({ app, detail, hidden }: AppTileProps) {
+export default function AppTile({ app, detail }: AppTileProps) {
   const content = (
     <>
       <ShapeIcon shape={app.shape} tone={app.tone} size={app.slug === "activities" ? "lg" : "md"}>{app.icon}</ShapeIcon>
       <span className="app-tile__body">
         <span className="app-tile__head">
           <h2 className="app-tile__name">{app.name}</h2>
-          {app.access && <Badge>{app.access} only</Badge>}
-          {hidden && <Badge>Hidden</Badge>}
         </span>
         <span className="app-tile__text">{app.description}</span>
         {detail && <span className="app-tile__detail">{detail}</span>}
