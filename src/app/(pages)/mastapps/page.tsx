@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import AdminAppTile from "@/components/AdminAppTile";
 import AppTile from "@/components/AppTile";
 import FinanceAppTile from "@/components/FinanceAppTile";
-import { getApps } from "@/content/apps";
+import { getApps, type MastApp } from "@/content/apps";
+import { isInAnyCommittee } from "@/lib/committees";
 import { getCachedUpcomingActivities } from "@/lib/activities-cached";
 import { formatDayMonth, formatTime } from "@/lib/datetime";
 import { hiddenAppSlugs } from "@/lib/mastapp-visibility";
@@ -41,10 +42,26 @@ async function membershipRequestsForAdmin(): Promise<number> {
   return (await isAdmin()) ? countMembershipRequests() : 0;
 }
 
+/** Whether this visitor can use an app's audience: members (admins and committee members count) or committee members. */
+async function audienceCheck(): Promise<(audience: MastApp["audience"]) => boolean> {
+  const session = await getSession();
+  const [{ isMember }, inCommittee] = await Promise.all([
+    getMembership(),
+    session ? isInAnyCommittee(session.user).catch(() => false) : false,
+  ]);
+  return (audience) => (audience === "members" ? isMember : audience === "committees" ? inCommittee : true);
+}
+
 export default async function MastAppsPage() {
-  const [next, requests, hidden, admin] = await Promise.all([nextActivityLine(), membershipRequestsForAdmin(), hiddenAppSlugs(), isAdmin()]);
-  // Apps hidden under Admin › MastApps are left out, except for admins, who see them marked so they can try them.
-  const apps = getApps().filter((app) => admin || !hidden.has(app.slug));
+  const [next, requests, hidden, admin, canUse] = await Promise.all([
+    nextActivityLine(),
+    membershipRequestsForAdmin(),
+    hiddenAppSlugs(),
+    isAdmin(),
+    audienceCheck(),
+  ]);
+  // Only tiles this visitor can use. Apps hidden under Admin › MastApps still show for admins, so they can try them.
+  const apps = getApps().filter((app) => canUse(app.audience) && (admin || !hidden.has(app.slug)));
 
   return (
     <>
@@ -54,7 +71,7 @@ export default async function MastAppsPage() {
         <ul className="app-grid">
           {apps.map((app) => (
             <li key={app.slug}>
-              <AppTile app={app} detail={app.slug === "activities" ? next : undefined} hidden={hidden.has(app.slug)} />
+              <AppTile app={app} detail={app.slug === "activities" ? next : undefined} />
             </li>
           ))}
           <FinanceAppTile />
