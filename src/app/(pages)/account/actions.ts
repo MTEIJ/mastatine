@@ -1,7 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { APIError } from "better-auth/api";
+import { getAuth } from "@/lib/auth";
 import sql from "@/lib/db";
 import { setNewsletterChoice } from "@/lib/newsletter";
 import { validateDisplayName } from "@/lib/profile";
@@ -22,7 +25,14 @@ export async function saveDisplayName(_prev: DisplayNameState, formData: FormDat
   const parsed = validateDisplayName(String(formData.get("name") ?? ""));
   if ("error" in parsed) return { error: parsed.error };
 
-  await sql`UPDATE "user" SET name = ${parsed.name}, "updatedAt" = NOW() WHERE id = ${user.id}`;
+  // Through Better Auth, not SQL: it also rewrites the cached copy of the user in the session cookie. Without that the next
+  // page still saw no name for up to a minute and sent new members straight back to this form.
+  try {
+    await getAuth().api.updateUser({ headers: await headers(), body: { name: parsed.name } });
+  } catch (error) {
+    if (error instanceof APIError) return { error: error.message || "Could not save your name. Please try again." };
+    throw error;
+  }
   if (formData.get("newsletter_asked") === "1") {
     if (formData.get("newsletter") === "yes") await setNewsletterChoice(user.email, true);
     await sql`UPDATE "user" SET newsletter_prompted_at = COALESCE(newsletter_prompted_at, NOW()) WHERE id = ${user.id}`;
