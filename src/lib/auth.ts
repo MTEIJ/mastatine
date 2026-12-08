@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { admin, emailOTP, magicLink } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { Pool } from "pg";
@@ -129,15 +130,17 @@ function createAuth() {
       user: {
         update: {
           // /api/auth/update-user is public: keep the display-name rules and refuse profile pictures we never show.
+          // Better Auth merges the returned data over the original, so a picture is cleared rather than left out. A refused name
+          // throws: returning false would skip the write but still answer "saved" and put the refused name in the session cookie.
           before: async (data) => {
-            const rest: Record<string, unknown> = { ...data };
-            delete rest.image;
-            if (typeof rest.name === "string") {
-              const checked = validateDisplayName(rest.name);
-              if ("error" in checked) return false;
-              rest.name = checked.name;
+            const changes: Record<string, unknown> = {};
+            if ("image" in data) changes.image = null;
+            if (typeof data.name === "string") {
+              const checked = validateDisplayName(data.name);
+              if ("error" in checked) throw new APIError("BAD_REQUEST", { message: checked.error });
+              changes.name = checked.name;
             }
-            return { data: rest };
+            return { data: changes };
           },
         },
         create: {

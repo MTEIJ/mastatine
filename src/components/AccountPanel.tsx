@@ -47,7 +47,7 @@ export function ProfileCard({ initialName, email }: { initialName: string; email
     setBusy(true);
     const { error: updateError } = await authClient.updateUser({ name: checked.name });
     setBusy(false);
-    if (updateError) return setError("Could not save your name. Please try again.");
+    if (updateError) return setError(updateError.status === 400 && updateError.message ? updateError.message : "Could not save your name. Please try again.");
     setEditing("none");
     setNotice("Name saved.");
     router.refresh();
