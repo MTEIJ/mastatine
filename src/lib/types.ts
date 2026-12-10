@@ -18,7 +18,6 @@ export interface MastSlide {
   submitter_name: string;
   vote_count: number;
   total_votes: number;
-  monthly_votes: number;
   description: string | null;
   height: number | null;
   created_at: string;
