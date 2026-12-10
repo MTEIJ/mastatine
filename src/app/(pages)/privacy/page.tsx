@@ -131,7 +131,9 @@ export default function PrivacyPage() {
         <p>
           The site runs on a server we control. Emails (sign-in links, newsletter) are delivered through our mail provider,
           Purelymail, which is based in the United States. That means your email address and the emails themselves can be processed
-          outside the EU/EEA. We do not sell your data or share it with anyone else.
+          outside the EU/EEA. When you press Translate on a quote, your browser translates it on your device if it can; otherwise our
+          server sends only the text of that quote (never who you are) to MyMemory by Translated, an Italian translation service. We do
+          not sell your data or share it with anyone else.
         </p>
 
         <h2>How long we keep it</h2>

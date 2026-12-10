@@ -26,6 +26,7 @@ Internal document. Keep it up to date whenever the site stores something new. No
 | Processor | What | Location | Safeguard | Action |
 |-----------|------|----------|-----------|--------|
 | Purelymail (SMTP) | email addresses, email content | United States (verify) | confirm DPA and a transfer mechanism (EU-US Data Privacy Framework certification or SCCs) | _(record link to terms / DPA)_ |
+| MyMemory (Translated S.r.l.) | text of a quote a member asks to translate (no user data; `CONTACT_EMAIL` is sent as the API contact address if set) | Italy (EU) | none needed for the EU; quote text is already shown to members | review terms at mymemory.translated.net |
 | Hosting provider | whole database and uploads | _(fill in)_ | DPA with the host; prefer EU region | _(fill in)_ |
 
 ## Data subject requests
