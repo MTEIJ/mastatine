@@ -1,6 +1,7 @@
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { formatGrade, formatQuoteDate, type Quote } from "@/lib/quotes";
 import { deleteQuote, voteQuote } from "./actions";
+import QuoteText from "./QuoteText";
 import { TrashIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Card";
@@ -29,7 +30,7 @@ export default function QuoteCard({ quote, canDelete }: QuoteCardProps) {
           </form>
         )}
       </header>
-      <blockquote className="mt-1 whitespace-pre-line text-lg font-medium leading-snug text-ink">{quote.body}</blockquote>
+      <QuoteText id={quote.id} body={quote.body} author={quote.author} />
       <footer className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">
           Grade <Badge className="!bg-accent !text-accent-fg text-sm">{formatGrade(quote.average)}</Badge>

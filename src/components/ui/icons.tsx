@@ -26,3 +26,8 @@ export const ListIcon = () => (
     <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
   </svg>
 );
+export const TranslateIcon = () => (
+  <svg {...base}>
+    <path d="M4 5h9M8.5 3v2M11 5c-1 4-3.5 7-7 9M6.5 9c1.2 2 3 3.6 5 4.5M13 21l4-9 4 9M14.5 18h5" />
+  </svg>
+);

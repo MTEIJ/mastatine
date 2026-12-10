@@ -96,3 +96,9 @@ export function getAuthorStats(limit = 10) {
     ORDER BY quotes DESC, average DESC NULLS LAST, author LIMIT ${limit}
   `;
 }
+
+/** One quote's text, for translation. */
+export async function getQuoteBody(id: string): Promise<string | null> {
+  const [row] = await sql<{ body: string }[]>`SELECT body FROM quotes WHERE id = ${id}`;
+  return row?.body ?? null;
+}
