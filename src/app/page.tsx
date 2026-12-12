@@ -23,29 +23,37 @@ async function getFirstPage(q: string): Promise<TowerPage> {
 
 
 /**
- * Cached for a minute: it scans a month of votes. It throws on failure so an error is never cached;
- * `getMastsOfMonth` below turns that into an empty list.
+ * The Mast of the Month: the highest-rated mast, whenever it was submitted, that was not one of the last two winners.
+ * It is picked the first time the homepage is shown in a month and kept in `mast_of_month`, so it stays up all month.
+ *
+ * Cached for a minute. It throws on failure so an error is never cached; `getMastsOfMonth` below turns that into an
+ * empty list.
  */
 async function loadMastsOfMonth(): Promise<MastSlide[]> {
   "use cache";
   cacheLife("minutes");
+  const month = sql`DATE_TRUNC('month', NOW() AT TIME ZONE 'Europe/Amsterdam')::date`;
+  // ON CONFLICT: two requests at the start of a month may both try; the first one wins and both then read it.
+  await sql`
+    INSERT INTO mast_of_month (month, tower_id)
+    SELECT ${month}, t.id
+    FROM towers t
+    WHERE NOT EXISTS (SELECT 1 FROM mast_of_month m WHERE m.month = ${month})
+    ORDER BY
+      -- The two previous winners are passed over; with fewer than three masts one of them may still win.
+      t.id IN (SELECT m.tower_id FROM mast_of_month m WHERE m.month < ${month} ORDER BY m.month DESC LIMIT 2),
+      t.vote_count DESC, t.created_at ASC
+    LIMIT 1
+    ON CONFLICT (month) DO NOTHING
+  `;
   const rows = await sql<MastSlide[]>`
     SELECT
       t.id, t.title, t.image_url, t.submitter_name, t.vote_count,
       (SELECT COUNT(*)::int FROM votes WHERE votes.tower_id = t.id) AS total_votes,
-      t.description, t.height, t.created_at,
-      COALESCE(
-        SUM(CASE WHEN v.direction = 'up' THEN 1 WHEN v.direction = 'down' THEN -1 ELSE 0 END),
-        0
-      )::int AS monthly_votes
-    FROM towers t
-    LEFT JOIN votes v
-      ON v.tower_id = t.id
-      AND v.created_at >= DATE_TRUNC('month', NOW())
-      AND v.created_at < DATE_TRUNC('month', NOW()) + INTERVAL '1 month'
-    GROUP BY t.id
-    ORDER BY monthly_votes DESC, t.vote_count DESC
-    LIMIT 1
+      t.description, t.height, t.created_at
+    FROM mast_of_month m
+    JOIN towers t ON t.id = m.tower_id
+    WHERE m.month = ${month}
   `;
   return Array.from(rows);
 }
@@ -85,8 +93,8 @@ export default async function HomePage(
   ]);
 
   /*
-   * Visitors: the introduction (with Join and Submit), what is coming up, then the masts; the Mast of the Month is simply
-   * the grid's first card. Members already know who we are: what is coming up, the Mast of the Month banner, then the
+   * Visitors: the introduction (with Join and Submit), what is coming up, then the masts, best-rated
+   * first, without a Mast of the Month banner. Members already know who we are: what is coming up, the Mast of the Month banner, then the
    * masts, with the banner's mast left out of the grid so it does not show twice.
    */
   if (!signedIn) {
