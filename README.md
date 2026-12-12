@@ -53,6 +53,11 @@ www.mastatine.com, mastatine.nl, www.mastatine.nl {
 Serve the app on one domain only, the one in `SITE_URL`: sign-in, session cookies and every generated link (emails,
 calendar feeds, sitemap) use it. Other domains only redirect. Mail stays on `mastatine.nl`.
 
+Let the app set its own response headers. Shared "secure headers" presets in reverse proxies (Traefik middlewares,
+Nginx Proxy Manager, Cloudflare transform rules) often add `X-Robots-Tag: none,noindex,...` to everything, which keeps
+the whole site out of Google even though `robots.txt` and the page metadata allow indexing. Check with
+`curl -sI https://mastatine.com | grep -i x-robots`: it should print nothing.
+
 All settings are runtime environment variables (see `.env.example`), including `SHOP_URL`: change one and run
 `docker compose up -d`, no rebuild needed. Data lives in named volumes: `pgdata` (database), `uploads` (tower photos)
 and `imgcache`. Back up the first two, and `finance` (receipts, private) as well.
