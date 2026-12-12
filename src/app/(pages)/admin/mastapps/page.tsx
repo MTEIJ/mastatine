@@ -10,7 +10,7 @@ import { setAppHidden } from "./actions";
 export const instant = false;
 
 const NOTICES: Record<string, { text: string; tone: "ok" | "bad" }> = {
-  hidden: { text: "App hidden. Members no longer see it; you still do, marked Hidden.", tone: "ok" },
+  hidden: { text: "App hidden. Members no longer see it; admins still do.", tone: "ok" },
   shown: { text: "App visible again for everyone it is meant for.", tone: "ok" },
   invalid: { text: "That app cannot be hidden.", tone: "bad" },
 };
@@ -34,7 +34,7 @@ export default async function MastAppsAdminPage(props: { searchParams: Promise<{
 
       <p className="text-sm text-muted">
         Hide an app that is not ready yet. A hidden app has no tile on the MastApps page, its links leave the menu, footer and app tab bar, and its pages are not found for anyone but admins.
-        Admins still see it, marked <strong>Hidden</strong>, so you can keep trying it out. Nothing is deleted: show it again and it is back as
+        Admins still see it, so you can keep trying it out. Nothing is deleted: show it again and it is back as
         it was.
       </p>
 
